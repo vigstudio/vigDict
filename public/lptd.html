@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Luyện nghe LPTD · vigDict</title>
+    <!-- SOCIAL_META -->
+    <link rel="stylesheet" href="/dictionary.css?v=20261210g1">
+    <link rel="stylesheet" href="/lptd.css?v=20261210a">
+    <script defer src="/lptd.js?v=20261210u1"></script>
+    <link rel="stylesheet" href="/ui.css?v=20261210s1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+</head>
+<body data-page="listening">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand" aria-label="vigDict, trang chủ"><i>v</i>igDict</a>
+            <nav class="mode-nav" aria-label="Chế độ học">
+                <a href="/" class="mode-link">Từ điển</a>
+                <a href="/lptd" class="mode-link" aria-current="page">Luyện nghe</a>
+                <a href="/grammar" class="mode-link">Ngữ pháp</a>
+            </nav>
+            <div class="lptd-top-actions">
+                <button type="button" id="toggle-materials-btn" class="add-unit-btn">🖨 Tải &amp; In tài liệu</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="subbar">
+        <nav class="book-bar" aria-label="Chọn sách LPTD">
+            <span>Giáo trình LPTD:</span>
+            <button type="button" class="book-tab" data-book="1" aria-selected="true">Book 1</button>
+            <button type="button" class="book-tab" data-book="2" aria-selected="false">Book 2</button>
+            <button type="button" class="book-tab" data-book="3" aria-selected="false">Book 3</button>
+            <button type="button" class="book-tab" data-book="4" aria-selected="false">Book 4</button>
+            <span id="book-progress" class="book-progress"></span>
+        </nav>
+    </div>
+
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <main id="main-content" tabindex="-1" class="shell">
+        <div class="primary-col">
+            <section id="materials-panel" class="entry-card materials-panel" hidden>
+                <div class="panel-head">
+                    <h2>Tài liệu học &amp; In phiếu bài tập</h2>
+                    <button type="button" id="close-materials-btn" class="link-btn">Đóng</button>
+                </div>
+
+                <div class="dl-strip">
+                    <span class="dl-label">Tải tài liệu gốc:</span>
+                    <a id="dl-mp3" class="mini-btn dl-link" href="#" download>⬇ MP3 bài này</a>
+                    <a id="dl-transcript-pdf" class="mini-btn dl-link" href="#" download>📄 PDF Transcript cả quyển</a>
+                    <a id="dl-answer-pdf" class="mini-btn dl-link" href="#" download>✅ PDF Đáp án cả quyển</a>
+                </div>
+
+                <div class="ws-controls">
+                    <div class="ws-types" role="group" aria-label="Loại phiếu in A4">
+                        <button type="button" class="ws-type" data-ws="cloze" aria-pressed="true">Phiếu điền từ khuyết</button>
+                        <button type="button" class="ws-type" data-ws="dictation" aria-pressed="false">Phiếu chép chính tả</button>
+                        <button type="button" class="ws-type" data-ws="reading" aria-pressed="false">Bản đọc &amp; Ghi chú từ</button>
+                    </div>
+                    <label class="loop-toggle">
+                        <input type="checkbox" id="ws-include-key" checked>
+                        <span>Kèm đáp án cuối phiếu</span>
+                    </label>
+                    <div class="ws-actions">
+                        <button type="button" id="print-ws-btn" class="primary-btn">🖨 In ngay / Lưu PDF</button>
+                        <button type="button" id="download-ws-btn" class="mini-btn">⬇ Tải phiếu (.html)</button>
+                    </div>
+                </div>
+
+                <div id="ws-preview" class="ws-preview" aria-label="Xem trước phiếu in"></div>
+            </section>
+
+            <p id="lptd-status" role="status"></p>
+
+            <section id="studio" class="entry-card studio" hidden>
+                <div class="webtop">
+                    <div class="word-head">
+                        <div class="word-title">
+                            <span id="unit-badge" class="unit-badge"></span>
+                            <h1 id="unit-title" class="unit-title"></h1>
+                        </div>
+                        <div class="unit-actions">
+                            <button type="button" id="open-print-inline" class="save-btn">🖨 Phiếu in &amp; PDF</button>
+                        </div>
+                    </div>
+
+                    <div id="mp3-bar" class="mp3-bar" hidden>
+                        <div class="mp3-head">
+                            <span class="mp3-label">Bản thu gốc LPTD</span>
+                            <div class="mp3-controls">
+                                <button type="button" id="mp3-back" class="mini-btn" title="Tua lùi 3 giây">-3s</button>
+                                <button type="button" id="mp3-play-seg" class="mini-btn accent">▶ Nghe đoạn</button>
+                                <button type="button" id="mp3-fwd" class="mini-btn" title="Tua tới 3 giây">+3s</button>
+                                <label class="speed-wrap">
+                                    <span>Tốc độ</span>
+                                    <select id="mp3-speed">
+                                        <option value="0.5">0.5×</option>
+                                        <option value="0.75">0.75×</option>
+                                        <option value="0.9">0.9×</option>
+                                        <option value="1" selected>1.0×</option>
+                                        <option value="1.15">1.15×</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+                        <audio id="mp3-player" controls preload="metadata"></audio>
+                    </div>
+
+                    <div id="ai-voice-blocks" class="voice-blocks"></div>
+                </div>
+
+                <div class="study-tabs" role="tablist" aria-label="Chế độ luyện">
+                    <button type="button" class="study-tab" data-mode="dictation" role="tab" aria-selected="true">✍ Chép chính tả</button>
+                    <button type="button" class="study-tab" data-mode="reading" role="tab" aria-selected="false">📖 Bài đọc</button>
+                </div>
+
+                <div id="dictation-pane">
+                    <div class="dictation-nav">
+                        <div class="sent-controls">
+                            <button type="button" id="prev-sent" class="mini-btn">← Câu trước</button>
+                            <span id="sent-counter" class="sent-counter"></span>
+                            <button type="button" id="next-sent" class="mini-btn">Câu tiếp →</button>
+                        </div>
+                        <div class="play-controls">
+                            <button type="button" id="play-sent" class="primary-btn">▶ Nghe câu này (Ctrl+Space)</button>
+                            <label class="loop-toggle">
+                                <input type="checkbox" id="loop-sent">
+                                <span>Lặp câu</span>
+                            </label>
+                            <label class="speed-wrap">
+                                <span>Tốc độ</span>
+                                <select id="ai-speed">
+                                    <option value="0.5">0.5×</option>
+                                    <option value="0.75">0.75×</option>
+                                    <option value="0.9">0.9×</option>
+                                    <option value="1" selected>1.0×</option>
+                                    <option value="1.15">1.15×</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="sent-dots" class="sent-dots" aria-label="Tiến độ từng câu"></div>
+
+                    <div class="dictation-box">
+                        <label class="sr" for="dictation-input">Gõ lại câu tiếng Anh bạn nghe được</label>
+                        <textarea
+                            id="dictation-input"
+                            rows="3"
+                            placeholder="Nghe câu trên rồi gõ lại những gì bạn nghe được… (Enter để kiểm tra, Ctrl+Space để nghe lại)"
+                            autocomplete="off"
+                            spellcheck="false"
+                        ></textarea>
+                        <div class="dictation-actions">
+                            <button type="button" id="check-btn" class="primary-btn">Kiểm tra (Enter)</button>
+                            <button type="button" id="hint-btn" class="mini-btn">Gợi ý 1 từ</button>
+                            <button type="button" id="reveal-btn" class="mini-btn">Hiện đáp án</button>
+                            <button type="button" id="clear-btn" class="link-btn">Xóa ô gõ</button>
+                            <span id="audio-hint" class="muted-note"></span>
+                        </div>
+                    </div>
+
+                    <div id="diff-box" class="diff-box" hidden></div>
+                </div>
+
+                <div id="reading-pane" hidden>
+                    <div class="reading-toolbar">
+                        <button type="button" id="read-all-btn" class="primary-btn">▶ Đọc từ câu đang chọn</button>
+                        <label class="speed-wrap">
+                            <span>Tốc độ</span>
+                            <select id="read-speed">
+                                <option value="0.5">0.5×</option>
+                                <option value="0.75">0.75×</option>
+                                <option value="0.9">0.9×</option>
+                                <option value="1" selected>1.0×</option>
+                                <option value="1.15">1.15×</option>
+                            </select>
+                        </label>
+                        <span class="muted-note">Bấm vào một từ để nghe và xem nghĩa.</span>
+                    </div>
+                    <div id="reading-body" class="reading-body"></div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="side-col">
+            <section class="side-card" id="unit-list-card">
+                <details id="unit-picker" class="unit-picker" open>
+                <summary>Chọn bài nghe</summary>
+                <h3 id="unit-list-title" class="side-title">Danh sách bài</h3>
+                <ul id="unit-list" class="side-list"></ul>
+                </details>
+            </section>
+        </aside>
+    </main>
+
+    <div id="word-pop" class="word-pop" role="dialog" aria-label="Nghĩa và phát âm của từ" hidden></div>
+    <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="/" class="footer-logo"><i>v</i>igDict</a>
+                <span>Từ điển Anh – Việt &amp; Luyện nghe tiếng Anh chuẩn bản xứ</span>
+            </div>
+            <nav class="footer-links" aria-label="Liên kết chân trang">
+                <a href="/">Từ điển</a>
+                <a href="/lptd">Luyện nghe</a>
+                <a href="/grammar">Ngữ pháp</a>
+                <span>© vigDict</span>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

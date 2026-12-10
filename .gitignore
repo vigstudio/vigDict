@@ -1,0 +1,9 @@
+/.env
+/.env.*
+!/.env.example
+/target/
+/storage/
+/data/
+__pycache__/
+*.pyc
+/public/media/

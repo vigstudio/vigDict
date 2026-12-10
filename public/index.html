@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Học tiếng Anh cùng vigDict</title>
+    <!-- SOCIAL_META -->
+    <link rel="stylesheet" href="/dictionary.css?v=20261210g1">
+    <script defer src="/dictionary.js?v=20261210og3"></script>
+    <link rel="stylesheet" href="/ui.css?v=20261210s1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+</head>
+<body data-page="dictionary">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand" aria-label="vigDict, trang chủ"><i>v</i>igDict</a>
+            <nav class="mode-nav" aria-label="Chế độ học">
+                <a href="/" class="mode-link" aria-current="page">Từ điển</a>
+                <a href="/lptd" class="mode-link">Luyện nghe</a>
+                <a href="/grammar" class="mode-link">Ngữ pháp</a>
+            </nav>
+        </div>
+        <div class="search-strip">
+            <div id="header-search" class="header-search">
+                <form class="search-form">
+                    <span class="search-language" aria-hidden="true">Tiếng Anh</span>
+                    <label class="sr" for="term">Từ hoặc cụm từ tiếng Anh</label>
+                    <div class="field">
+                        <input
+                            id="term"
+                            name="q"
+                            placeholder="Nhập từ hoặc cụm từ tiếng Anh…"
+                            required
+                            maxlength="512"
+                            autocomplete="off"
+                            spellcheck="false"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-expanded="false"
+                            aria-controls="suggestions"
+                        >
+                        <ul id="suggestions" role="listbox" aria-label="Gợi ý từ" hidden></ul>
+                    </div>
+                    <button type="submit" class="search-btn">Tra từ</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <div class="subbar">
+        <nav aria-label="Tra thử">
+            <span>Tra thử:</span>
+            <a href="?q=tomato">tomato</a>
+            <a href="?q=learn">learn</a>
+            <a href="?q=dictionary">dictionary</a>
+            <a href="?q=run">run</a>
+            <a href="?q=good">good</a>
+        </nav>
+    </div>
+
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <main id="main-content" class="shell" tabindex="-1">
+        <div class="primary-col">
+            <p id="status" role="status"></p>
+            <div id="pos-tabs" class="pos-tabs" role="tablist" aria-label="Từ loại" hidden></div>
+            <div id="results"></div>
+        </div>
+        <aside class="side-col" aria-label="Lịch sử và từ đã lưu">
+            <section id="other-entries" class="side-card" hidden></section>
+            <section id="shelf" class="side-card" hidden></section>
+        </aside>
+    </main>
+
+    <template id="home-template">
+        <div class="home-wrap">
+            <section class="home-intro">
+                <div class="home-intro-copy">
+                    <h1>Học tiếng Anh<br>cùng <span>vigDict.</span></h1>
+                    <p class="home-lead">Tra nghĩa và phát âm, luyện nghe từng câu, củng cố ngữ pháp. Chọn phần bạn muốn học và bắt đầu ngay.</p>
+                    <div class="home-quick"><span>Tra thử</span><a href="?q=learn">learn</a><a href="?q=curious">curious</a><a href="?q=opportunity">opportunity</a></div>
+                </div>
+                <article id="home-word" class="home-word" aria-label="Từ vựng hôm nay"></article>
+            </section>
+            <section id="home-continue" class="home-section" hidden>
+                <div class="home-section-head"><h2>Tiếp tục học</h2><span>Trên trình duyệt này</span></div>
+                <div id="home-progress" class="continue-grid"></div>
+            </section>
+            <section class="home-section">
+                <div class="home-section-head"><h2>Bạn muốn học gì hôm nay?</h2></div>
+                <div class="learning-grid">
+                    <article class="learning-card">
+                        <span class="learning-type">Từ vựng</span>
+                        <h3>Tra từ và phát âm</h3>
+                        <p>Xem định nghĩa, phiên âm IPA, ví dụ và bản dịch tiếng Việt khi có.</p>
+                        <ul><li>Lưu từ để ôn lại</li><li>Giọng nam và nữ · Mỹ, Anh, Ấn, Úc</li></ul>
+                        <button class="learning-link" type="button" data-focus-search>Bắt đầu tra từ <span aria-hidden="true">↗</span></button>
+                    </article>
+                    <article class="learning-card">
+                        <span class="learning-type">Luyện nghe · 160 bài</span>
+                        <h3>Nghe và chép chính tả</h3>
+                        <p>Học với 4 quyển Listening Practice Through Dictation, mỗi quyển 40 bài.</p>
+                        <ul><li>Nghe chậm, lặp từng câu và kiểm tra đáp án</li><li>Bài đọc, tra từ trong bài và phiếu in</li></ul>
+                        <a class="learning-link" href="/lptd">Vào luyện nghe <span aria-hidden="true">↗</span></a>
+                    </article>
+                    <article class="learning-card">
+                        <span class="learning-type">Ngữ pháp · 16 chủ điểm</span>
+                        <h3>Hiểu cách xây dựng câu</h3>
+                        <p>Đi từ các thì thường dùng đến câu điều kiện, mệnh đề quan hệ và bị động.</p>
+                        <ul><li>Giải thích tiếng Việt và ví dụ song ngữ</li><li>48 câu luyện tập có giải thích đáp án</li></ul>
+                        <a class="learning-link" href="/grammar">Mở bài ngữ pháp <span aria-hidden="true">↗</span></a>
+                    </article>
+                </div>
+            </section>
+            <section class="home-section home-explore">
+                <div class="home-section-head"><h2>Khám phá từ vựng</h2></div>
+                <div id="home-word-groups" class="explore-groups"></div>
+            </section>
+            <details class="home-help">
+                <summary>Cách học, phát âm và nguồn dữ liệu</summary>
+                <div class="help-grid">
+                    <section><h3>Chọn giọng bạn muốn nghe</h3><p>Các nút Nam / Nữ sử dụng giọng tổng hợp. Bản thu gốc được hiển thị riêng cùng nhãn vùng giọng. Bạn có thể giảm tốc độ để nghe rõ hơn.</p><p>Giọng tổng hợp cần kết nối mạng khi tạo audio mới. Audio đã tạo được lưu để phát lại.</p></section>
+                    <section><h3>Đọc nghĩa trong ngữ cảnh</h3><p>Mục từ lấy từ Wiktionary qua Kaikki. Độ phủ IPA, ví dụ, bản thu và bản dịch tiếng Việt thay đổi theo từng từ. Mỗi mục từ có liên kết đến nguồn để đọc thêm.</p><p><a href="https://en.wiktionary.org/wiki/Wiktionary:Copyrights">Nguồn và giấy phép dữ liệu</a></p></section>
+                    <section><h3>Quay lại việc đang học</h3><p>Từ đã lưu, lịch sử tra từ và tiến độ bài tập được lưu trong trình duyệt bạn đang dùng. Mở lại trang chủ để tiếp tục học. Xóa dữ liệu trình duyệt sẽ xóa phần tiến độ này.</p></section>
+                </div>
+            </details>
+        </div>
+    </template>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="/" class="footer-logo"><i>v</i>igDict</a>
+                <span>Tra từ · Luyện nghe · Ngữ pháp</span>
+            </div>
+            <nav class="footer-links" aria-label="Liên kết chân trang">
+                <a href="/">Từ điển</a>
+                <a href="/lptd">Luyện nghe</a>
+                <a href="/grammar">Ngữ pháp</a>
+                <span>© vigDict</span>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

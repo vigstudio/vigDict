@@ -1,0 +1,7 @@
+target/
+data/
+storage/
+public/media/
+.env
+.git/
+__pycache__/

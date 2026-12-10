@@ -1,0 +1,258 @@
+[
+  {
+    "id":"be","group":"Nền tảng câu","title":"Đại từ và động từ be",
+    "summary":"Giới thiệu người, mô tả trạng thái và nói ai đó ở đâu.",
+    "rules":[
+      {"title":"Chọn dạng be theo chủ ngữ","text":"I đi với am. He, she, it và danh từ số ít đi với is. You, we, they và danh từ số nhiều đi với are.","pattern":"I am · He / She / It is · You / We / They are"},
+      {"title":"Phủ định và câu hỏi","text":"Thêm not sau be để phủ định. Đưa be lên trước chủ ngữ để hỏi. I là chủ ngữ, me là tân ngữ. Tương tự có he/him, she/her, we/us, they/them.","pattern":"She is not tired. → Is she tired?"}
+    ],
+    "examples":[["My brother is a teacher.","Anh trai tôi là giáo viên."],["They are at home. I am with them.","Họ đang ở nhà. Tôi ở cùng họ."]],
+    "pitfall":"Với động từ thường, không tự thêm be. Nói “I like tea.” Khi giới thiệu nghề nghiệp số ít, dùng “She is a doctor.”",
+    "questions":[
+      {"prompt":"My parents ___ at home.","options":["is","are","am"],"correct":1,"explanation":"My parents là chủ ngữ số nhiều, nên dùng are."},
+      {"prompt":"Chọn câu hỏi đúng.","options":["Are you ready?","Do you are ready?","You is ready?"],"correct":0,"explanation":"Ready là tính từ. Đưa are lên trước you để tạo câu hỏi."},
+      {"prompt":"Lan is my friend. I study with ___.","options":["she","hers","her"],"correct":2,"explanation":"Sau giới từ with cần đại từ tân ngữ her."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"present-simple","group":"Thời gian và hành động","title":"Hiện tại đơn",
+    "summary":"Nói về thói quen, sự thật và tình trạng tương đối ổn định.",
+    "rules":[
+      {"title":"Khẳng định","text":"Động từ thường thêm -s hoặc -es khi chủ ngữ là he, she, it hoặc danh từ số ít. Với I, you, we, they, dùng dạng nguyên mẫu.","pattern":"I work. · She works. · He watches TV."},
+      {"title":"Phủ định và câu hỏi","text":"Dùng do/does để hỏi và don't/doesn't để phủ định. Động từ chính trở về nguyên mẫu. Trạng từ như usually, often thường đứng trước động từ thường, nhưng sau be.","pattern":"Does she work here? · She doesn't work here. · She is often busy."}
+    ],
+    "examples":[["Minh takes the bus to work every day.","Minh đi xe buýt đến chỗ làm mỗi ngày."],["I don't drink coffee at night.","Tôi không uống cà phê vào buổi tối."]],
+    "pitfall":"Nói “Does he like it?” vì does đã mang dấu hiệu ngôi thứ ba số ít. Với be, dùng “Is he busy?”",
+    "questions":[
+      {"prompt":"She ___ English every evening.","options":["study","studying","studies"],"correct":2,"explanation":"She đi với studies. Study đổi y thành ies sau phụ âm."},
+      {"prompt":"___ your brother work here?","options":["Does","Is","Do"],"correct":0,"explanation":"Dùng Does trước chủ ngữ số ít với động từ thường work."},
+      {"prompt":"He doesn't ___ meat.","options":["eats","eat","eating"],"correct":1,"explanation":"Sau doesn't dùng động từ nguyên mẫu eat."}
+    ],
+    "reference":"present"
+  },
+  {
+    "id":"present-continuous","group":"Thời gian và hành động","title":"Hiện tại tiếp diễn",
+    "summary":"Diễn tả hành động đang diễn ra hoặc một tình huống tạm thời.",
+    "rules":[
+      {"title":"Cấu trúc","text":"Chia be theo chủ ngữ rồi thêm động từ dạng -ing. Dùng cho việc đang xảy ra lúc nói hoặc trong giai đoạn hiện tại.","pattern":"am / is / are + V-ing"},
+      {"title":"So với hiện tại đơn","text":"Hiện tại đơn thường nói về thói quen. Hiện tại tiếp diễn thường nhấn mạnh việc đang diễn ra hoặc tạm thời. Các động từ chỉ trạng thái như know, understand, want thường dùng dạng đơn trong nghĩa thông thường."}
+    ],
+    "examples":[["Please wait. I am checking the address.","Đợi một chút nhé. Tôi đang kiểm tra địa chỉ."],["I usually work in Hanoi, but I am working in Da Nang this week.","Tôi thường làm việc ở Hà Nội, nhưng tuần này tôi đang làm ở Đà Nẵng."]],
+    "pitfall":"Câu “She working now” thiếu is. Dùng “She is working now.” Trong nghĩa hiểu một điều, nói “I understand.”",
+    "questions":[
+      {"prompt":"Look! The children ___ in the garden.","options":["are playing","plays","is play"],"correct":0,"explanation":"Look hướng sự chú ý đến việc đang diễn ra. The children đi với are playing."},
+      {"prompt":"I can't talk now. I ___.","options":["drives","am driving","is driving"],"correct":1,"explanation":"Việc đang diễn ra lúc nói cần am driving với chủ ngữ I."},
+      {"prompt":"Chọn câu diễn tả bạn biết câu trả lời.","options":["I am know the answer.","I knowing the answer.","I know the answer."],"correct":2,"explanation":"Know diễn tả trạng thái biết, thường dùng hiện tại đơn."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"past","group":"Thời gian và hành động","title":"Quá khứ đơn và tiếp diễn",
+    "summary":"Kể việc đã xong và mô tả việc đang diễn ra tại một thời điểm trong quá khứ.",
+    "rules":[
+      {"title":"Quá khứ đơn","text":"Dùng cho sự việc đã kết thúc trong quá khứ. Động từ có quy tắc thêm -ed. Động từ bất quy tắc có dạng riêng như go → went, buy → bought. Be có was/were.","pattern":"She visited Hue. · Did she visit Hue? · She didn't visit Hue."},
+      {"title":"Quá khứ tiếp diễn","text":"Dùng was/were + V-ing để nói việc đang diễn ra tại thời điểm quá khứ. Có thể dùng nó làm bối cảnh cho một sự việc xảy đến ở quá khứ đơn.","pattern":"I was cooking when the phone rang."}
+    ],
+    "examples":[["We bought this table last month.","Chúng tôi đã mua chiếc bàn này tháng trước."],["At eight last night, I was reading a book.","Lúc tám giờ tối qua, tôi đang đọc sách."]],
+    "pitfall":"Sau did/didn't dùng nguyên mẫu. Nói “Did you go?” và “I didn't go.” Với be, nói “Were you tired?”",
+    "questions":[
+      {"prompt":"Yesterday, I ___ to the library.","options":["go","went","going"],"correct":1,"explanation":"Yesterday chỉ một thời điểm đã kết thúc. Dạng quá khứ của go là went."},
+      {"prompt":"Did she ___ you last night?","options":["call","called","calling"],"correct":0,"explanation":"Sau did dùng call ở dạng nguyên mẫu."},
+      {"prompt":"We ___ dinner when the lights went out.","options":["was having","having","were having"],"correct":2,"explanation":"Bữa tối đang diễn ra thì mất điện. We đi với were having."}
+    ],
+    "reference":"past"
+  },
+  {
+    "id":"present-perfect","group":"Thời gian và hành động","title":"Hiện tại hoàn thành",
+    "summary":"Kết nối một việc trong quá khứ với hiện tại.",
+    "rules":[
+      {"title":"Cấu trúc và cách dùng","text":"Dùng have/has + quá khứ phân từ (V3). Thường dùng cho trải nghiệm, kết quả liên quan hiện tại hoặc tình trạng bắt đầu trước đây và còn tiếp tục.","pattern":"I have finished. · She has lived here for five years."},
+      {"title":"Phân biệt với quá khứ đơn","text":"Khi nói rõ một thời điểm quá khứ đã kết thúc như yesterday hoặc in 2020, thường dùng quá khứ đơn. Since chỉ mốc bắt đầu, for chỉ khoảng thời gian.","pattern":"I have visited Hue. · I visited Hue in 2020."}
+    ],
+    "examples":[["I have lost my key, so I can't open the door.","Tôi làm mất chìa khóa nên giờ không mở được cửa."],["We have known each other since 2018.","Chúng tôi biết nhau từ năm 2018 đến nay."]],
+    "pitfall":"V3 có thể khác dạng quá khứ đơn, như go–went–gone và see–saw–seen. “I have seen it” dùng seen.",
+    "questions":[
+      {"prompt":"She ___ finished her homework.","options":["have","is","has"],"correct":2,"explanation":"Chủ ngữ she đi với has, sau đó là V3 finished."},
+      {"prompt":"We have lived here ___ 2021.","options":["since","for","during"],"correct":0,"explanation":"2021 là mốc bắt đầu, nên dùng since."},
+      {"prompt":"I ___ that film yesterday.","options":["have seen","saw","have saw"],"correct":1,"explanation":"Yesterday là thời điểm quá khứ đã kết thúc, nên dùng saw."}
+    ],
+    "reference":"perfect"
+  },
+  {
+    "id":"future","group":"Thời gian và hành động","title":"Nói về tương lai",
+    "summary":"Dùng will, be going to và hiện tại tiếp diễn theo tình huống.",
+    "rules":[
+      {"title":"Will và be going to","text":"Will thường dùng cho quyết định ngay lúc nói, lời hứa hoặc dự đoán. Be going to thường dùng cho ý định đã có và dự đoán dựa trên dấu hiệu hiện tại. Hai cách có thể trùng nghĩa tùy ngữ cảnh.","pattern":"will + V · am / is / are going to + V"},
+      {"title":"Kế hoạch đã sắp xếp","text":"Hiện tại tiếp diễn có thể diễn tả một cuộc hẹn hoặc kế hoạch đã sắp xếp, nhất là khi có thời gian tương lai rõ ràng.","pattern":"We are meeting the teacher tomorrow."}
+    ],
+    "examples":[["The phone is ringing. I'll answer it.","Điện thoại đang reo. Tôi sẽ nghe máy."],["Look at those dark clouds. It's going to rain.","Nhìn những đám mây đen kia. Trời sắp mưa."]],
+    "pitfall":"Sau will dùng nguyên mẫu, như “She will call.” Trong câu điều kiện thông thường, dùng “If it rains, I will stay home.”",
+    "questions":[
+      {"prompt":"Chọn câu đúng về cấu trúc.","options":["She will calls you.","She will call you.","She will to call you."],"correct":1,"explanation":"Sau will dùng call, không thêm -s hay to."},
+      {"prompt":"I ___ going to learn to drive.","options":["am","will","do"],"correct":0,"explanation":"Với I, cấu trúc be going to là am going to."},
+      {"prompt":"Chọn câu nói về lịch hẹn đã sắp xếp vào ngày mai.","options":["We meeting the dentist tomorrow.","We are meet the dentist tomorrow.","We are meeting the dentist tomorrow."],"correct":2,"explanation":"Are meeting là hiện tại tiếp diễn, có thể dùng cho lịch hẹn tương lai."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"nouns","group":"Từ và cụm từ","title":"Danh từ và lượng từ",
+    "summary":"Chọn a/an, some/any, much/many theo loại danh từ.",
+    "rules":[
+      {"title":"Đếm được và không đếm được","text":"Danh từ đếm được có dạng số ít/số nhiều, như a chair / two chairs. Trong nghĩa thông thường, water, information, advice là không đếm được. Dùng đơn vị như a piece of advice khi cần đếm."},
+      {"title":"Chọn lượng từ","text":"Many dùng với danh từ đếm được số nhiều, much với danh từ không đếm được. A lot of dùng được với cả hai. Some thường gặp trong câu khẳng định và lời mời. Any thường gặp trong câu hỏi, phủ định.","pattern":"many books · much water · some rice · any questions"}
+    ],
+    "examples":[["How much time do we have?","Chúng ta có bao nhiêu thời gian?"],["Would you like some tea?","Bạn có muốn uống chút trà không?"]],
+    "pitfall":"Trong nghĩa lời khuyên, dùng “some advice” hoặc “a piece of advice”. Coffee có thể đếm được khi nói các suất/cốc cà phê, như “two coffees”.",
+    "questions":[
+      {"prompt":"How ___ books did you buy?","options":["much","a","many"],"correct":2,"explanation":"Books là danh từ đếm được số nhiều, nên dùng many."},
+      {"prompt":"She gave me a useful piece of ___.","options":["advice","advices","an advice"],"correct":0,"explanation":"Advice là danh từ không đếm được trong nghĩa lời khuyên."},
+      {"prompt":"There isn't ___ milk in the fridge.","options":["many","any","a"],"correct":1,"explanation":"Any thường dùng trong phủ định. Milk là danh từ không đếm được."}
+    ],
+    "reference":"nouns"
+  },
+  {
+    "id":"articles","group":"Từ và cụm từ","title":"Mạo từ a, an, the",
+    "summary":"Cho biết người nghe có thể xác định đối tượng được nói tới hay chưa.",
+    "rules":[
+      {"title":"A và an","text":"Dùng trước danh từ đếm được số ít khi giới thiệu một đối tượng chưa xác định. Chọn a/an theo âm đầu của từ ngay sau nó, như a university nhưng an hour.","pattern":"a book · an apple · a useful book · an old book"},
+      {"title":"The và trường hợp không có mạo từ","text":"The dùng khi người nghe xác định được đối tượng qua ngữ cảnh hoặc kiến thức chung. Khi nói chung về danh từ số nhiều hoặc không đếm được, thường không dùng mạo từ.","pattern":"The book on my desk is new. · Books are useful. · Water is essential."}
+    ],
+    "examples":[["I saw a cat. The cat was sleeping under a tree.","Tôi nhìn thấy một con mèo. Con mèo ấy đang ngủ dưới một cái cây."],["My sister is an engineer.","Chị gái tôi là kỹ sư."]],
+    "pitfall":"A/an phụ thuộc phát âm. Hour bắt đầu bằng âm nguyên âm vì h câm. University bắt đầu bằng âm /j/, nên dùng a.",
+    "questions":[
+      {"prompt":"We waited for ___ hour.","options":["a","an","the a"],"correct":1,"explanation":"Hour có h câm và bắt đầu bằng âm nguyên âm, nên dùng an."},
+      {"prompt":"She studies at ___ university in Hanoi. (Giới thiệu lần đầu.)","options":["a","an","không dùng mạo từ"],"correct":0,"explanation":"University là danh từ đếm được số ít, bắt đầu bằng âm /j/, nên dùng a."},
+      {"prompt":"Nói chung về mèo, chọn câu phù hợp.","options":["A cats like warm places.","The all cats like warm places.","Cats like warm places."],"correct":2,"explanation":"Cats là danh từ số nhiều dùng với nghĩa chung, nên không cần mạo từ."}
+    ],
+    "reference":"articles"
+  },
+  {
+    "id":"comparison","group":"Từ và cụm từ","title":"Tính từ, trạng từ và so sánh",
+    "summary":"Mô tả đặc điểm, cách thực hiện hành động và so sánh các đối tượng.",
+    "rules":[
+      {"title":"Tính từ và trạng từ","text":"Tính từ thường bổ nghĩa cho danh từ hoặc theo sau be, seem, look trong nghĩa chỉ trạng thái. Trạng từ thường bổ nghĩa cho động từ. Nhiều trạng từ có đuôi -ly, nhưng có ngoại lệ như good → well và fast → fast.","pattern":"a careful driver · She drives carefully. · The soup tastes good."},
+      {"title":"So sánh hơn và nhất","text":"Nhiều tính từ ngắn dùng -er/-est, tính từ dài thường dùng more/most. Có bất quy tắc như good–better–best, bad–worse–worst. Khi so sánh ngang bằng, dùng as + tính từ/trạng từ + as.","pattern":"taller than · more useful than · the best option · as tall as"}
+    ],
+    "examples":[["This exercise is easier than the last one.","Bài tập này dễ hơn bài trước."],["Lan speaks English well.","Lan nói tiếng Anh tốt."]],
+    "pitfall":"Tránh ghép more với dạng đã có -er. Dùng “cheaper” thay cho “more cheaper”.",
+    "questions":[
+      {"prompt":"This bag is ___ than that one.","options":["more cheap","cheapest","cheaper"],"correct":2,"explanation":"Cheap là tính từ ngắn, dạng so sánh hơn là cheaper."},
+      {"prompt":"Please speak ___. I can't hear you clearly.","options":["loudly","loudness","louderly"],"correct":0,"explanation":"Loudly là trạng từ chỉ cách nói."},
+      {"prompt":"She is the ___ player on our team.","options":["better","best","goodest"],"correct":1,"explanation":"Dạng so sánh nhất bất quy tắc của good là best."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"prepositions","group":"Từ và cụm từ","title":"Giới từ in, on, at",
+    "summary":"Những cách dùng thông dụng để nói về thời gian và vị trí.",
+    "rules":[
+      {"title":"Thời gian","text":"At thường dùng với giờ. On dùng với ngày, thứ, và buổi gắn với ngày cụ thể. In dùng với tháng, năm và buổi trong ngày. Có cụm cố định như at night.","pattern":"at 7 a.m. · on Monday · on Monday morning · in July · in the evening"},
+      {"title":"Vị trí","text":"In thường chỉ bên trong một không gian. On thường chỉ trên bề mặt. At thường xem vị trí như một điểm hoặc nơi diễn ra hoạt động. Cách chọn còn phụ thuộc ngữ cảnh và cụm cố định.","pattern":"in the room · on the table · at the bus stop"}
+    ],
+    "examples":[["The class starts at nine on Friday.","Lớp bắt đầu lúc chín giờ vào thứ Sáu."],["Your keys are on the desk, in the blue box.","Chìa khóa của bạn ở trên bàn, trong chiếc hộp màu xanh."]],
+    "pitfall":"Thường không thêm in/on/at trước last, next, this, every. Nói “next Monday” và “every morning”.",
+    "questions":[
+      {"prompt":"Let's meet ___ 8 p.m.","options":["in","at","on"],"correct":1,"explanation":"Dùng at với giờ cụ thể."},
+      {"prompt":"My birthday is ___ 12 May.","options":["on","in","at"],"correct":0,"explanation":"Dùng on với ngày cụ thể."},
+      {"prompt":"The cat is ___ the box. (Con mèo ở bên trong hộp.)","options":["at","on","in"],"correct":2,"explanation":"In diễn tả vị trí bên trong hộp."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"modals","group":"Xây dựng câu","title":"Can, should, must, have to",
+    "summary":"Nói về khả năng, lời khuyên, nghĩa vụ và sự cấm đoán.",
+    "rules":[
+      {"title":"Can, should và must","text":"Can thường diễn tả khả năng hoặc sự cho phép. Should thường đưa ra lời khuyên. Must thường nhấn mạnh sự cần thiết hoặc nghĩa vụ. Sau các động từ này dùng nguyên mẫu.","pattern":"She can swim. · You should rest. · You must wear a helmet."},
+      {"title":"Mustn't và don't have to","text":"Mustn't diễn tả điều bị cấm. Don't have to diễn tả việc không bắt buộc, bạn có thể làm nếu muốn. Have to chia theo chủ ngữ và thời gian, như has to hoặc had to.","pattern":"You mustn't park here. · You don't have to come early."}
+    ],
+    "examples":[["You should drink some water.","Bạn nên uống chút nước."],["We don't have to work tomorrow.","Ngày mai chúng tôi không phải làm việc."]],
+    "pitfall":"“You mustn't do it” nghĩa là bạn bị cấm làm. “You don't have to do it” nghĩa là bạn không bắt buộc làm.",
+    "questions":[
+      {"prompt":"She can ___ very well.","options":["swims","to swim","swim"],"correct":2,"explanation":"Sau can dùng nguyên mẫu swim."},
+      {"prompt":"You ___ smoke here. It is forbidden.","options":["mustn't","don't have to","can"],"correct":0,"explanation":"It is forbidden nghĩa là bị cấm, nên dùng mustn't."},
+      {"prompt":"It's optional. You ___ pay for the extra class.","options":["mustn't","don't have to","has to"],"correct":1,"explanation":"Optional nghĩa là tùy chọn. Don't have to diễn tả không bắt buộc."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"questions","group":"Xây dựng câu","title":"Đặt câu hỏi",
+    "summary":"Hỏi thông tin với be, trợ động từ và các từ hỏi.",
+    "rules":[
+      {"title":"Câu hỏi thông thường","text":"Với be, đảo be lên trước chủ ngữ. Với động từ thường ở hiện tại/quá khứ đơn, dùng do/does/did. Với động từ khuyết thiếu, đưa can, should… lên trước chủ ngữ.","pattern":"Where is she? · What do you need? · When did he leave? · Can you help?"},
+      {"title":"Hỏi về chủ ngữ","text":"Khi who/what chính là chủ ngữ trong câu khẳng định, thường không thêm do/does/did. Phân biệt “Who called you?” với “Who did you call?”."}
+    ],
+    "examples":[["How often do you exercise?","Bạn tập thể dục bao lâu một lần?"],["Who sent this message?","Ai đã gửi tin nhắn này?"]],
+    "pitfall":"Dùng “Where does he live?” với động từ nguyên mẫu sau does. Khi hỏi tuổi, dùng “How old are you?”",
+    "questions":[
+      {"prompt":"Where ___ your sister live?","options":["is","does","do"],"correct":1,"explanation":"Live là động từ thường. Your sister là số ít, nên dùng does."},
+      {"prompt":"Chọn câu hỏi ai đã mở cửa.","options":["Who opened the door?","Who did opened the door?","Who does opened the door?"],"correct":0,"explanation":"Who là chủ ngữ, nên dùng opened trực tiếp."},
+      {"prompt":"How old ___ you?","options":["do","does","are"],"correct":2,"explanation":"Hỏi tuổi dùng be. You đi với are."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"verb-patterns","group":"Xây dựng câu","title":"V-ing và to + động từ",
+    "summary":"Chọn dạng động từ khi hai động từ đứng gần nhau.",
+    "rules":[
+      {"title":"Những mẫu cần nhớ","text":"Enjoy, avoid, finish thường đi với V-ing. Want, decide, hope thường đi với to + nguyên mẫu. Learn theo cụm để nhớ cách kết hợp.","pattern":"enjoy reading · finish working · want to learn · decide to leave"},
+      {"title":"Sau giới từ và khi nói mục đích","text":"Sau giới từ thường dùng V-ing nếu cần một động từ. To + nguyên mẫu cũng có thể diễn tả mục đích. Một số động từ nhận cả hai dạng nhưng đổi nghĩa, như stop doing và stop to do.","pattern":"good at cooking · interested in learning · I went out to buy bread."}
+    ],
+    "examples":[["I enjoy listening to podcasts.","Tôi thích nghe podcast."],["She stopped working to answer the phone.","Cô ấy ngừng làm việc để nghe điện thoại."]],
+    "pitfall":"Trong “look forward to seeing you”, to là giới từ nên theo sau bằng seeing. Không phải từ to nào cũng đi với nguyên mẫu.",
+    "questions":[
+      {"prompt":"I enjoy ___ English songs.","options":["to sing","sing","singing"],"correct":2,"explanation":"Enjoy đi với động từ dạng -ing."},
+      {"prompt":"We decided ___ at home.","options":["to stay","staying","stay"],"correct":0,"explanation":"Decide thường đi với to + nguyên mẫu."},
+      {"prompt":"She is interested in ___ French.","options":["learn","learning","to learn"],"correct":1,"explanation":"In là giới từ, nên dùng learning sau nó."}
+    ],
+    "reference":"a1"
+  },
+  {
+    "id":"conditionals","group":"Liên kết ý","title":"Câu điều kiện 0, 1, 2",
+    "summary":"Nói về quy luật, khả năng tương lai và tình huống giả định.",
+    "rules":[
+      {"title":"Quy luật và khả năng tương lai","text":"Loại 0 thường dùng hiện tại đơn ở cả hai mệnh đề cho điều xảy ra theo quy luật. Loại 1 thường dùng if + hiện tại đơn, rồi will + nguyên mẫu cho kết quả tương lai có khả năng xảy ra.","pattern":"If you heat ice, it melts. · If it rains, we will stay inside."},
+      {"title":"Giả định hiện tại hoặc tương lai","text":"Loại 2 thường dùng if + quá khứ đơn, rồi would + nguyên mẫu để tưởng tượng một tình huống khó xảy ra hoặc trái thực tế. Với lời khuyên giả định, “If I were you” là mẫu thông dụng.","pattern":"If I had more time, I would travel more."}
+    ],
+    "examples":[["If you practise every day, you will improve.","Nếu bạn luyện tập mỗi ngày, bạn sẽ tiến bộ."],["If I were you, I would ask the teacher.","Nếu là bạn, tôi sẽ hỏi giáo viên."]],
+    "pitfall":"Trong mẫu điều kiện loại 1 cơ bản, dùng “If she comes, I will tell her.” Dạng quá khứ ở loại 2 thể hiện giả định, có thể nói về hiện tại.",
+    "questions":[
+      {"prompt":"If it ___ tomorrow, we will stay home.","options":["will rain","rains","raining"],"correct":1,"explanation":"Mệnh đề if trong mẫu loại 1 dùng hiện tại đơn."},
+      {"prompt":"If I were you, I ___ apologise.","options":["would","will to","can to"],"correct":0,"explanation":"Mẫu lời khuyên giả định dùng would + nguyên mẫu."},
+      {"prompt":"If you heat ice enough, it ___.","options":["melting","melt","melts"],"correct":2,"explanation":"Đây là quy luật thông thường. Loại 0 dùng hiện tại đơn, it đi với melts."}
+    ],
+    "reference":"conditionals"
+  },
+  {
+    "id":"relative-clauses","group":"Liên kết ý","title":"Mệnh đề quan hệ",
+    "summary":"Bổ sung thông tin để xác định hoặc mô tả một người hay một vật.",
+    "rules":[
+      {"title":"Who, which, that, whose","text":"Who thường chỉ người, which chỉ vật, whose chỉ sở hữu. Trong mệnh đề xác định, that có thể thay who/which. Mệnh đề xác định giúp biết chính xác đang nói đến đối tượng nào.","pattern":"the woman who lives next door · the book that I bought · a student whose bag is blue"},
+      {"title":"Dấu phẩy và lược bỏ đại từ","text":"Mệnh đề không xác định bổ sung thông tin, được ngăn bằng dấu phẩy và không dùng that. Trong mệnh đề xác định, có thể bỏ đại từ làm tân ngữ. Không bỏ đại từ làm chủ ngữ.","pattern":"The book (that) I bought is useful. · The man who called is my uncle."}
+    ],
+    "examples":[["The woman who teaches us is from Australia.","Người phụ nữ dạy chúng tôi đến từ Úc."],["My bike, which I bought last year, is still in good condition.","Xe đạp của tôi, chiếc tôi mua năm ngoái, vẫn còn tốt."]],
+    "pitfall":"Tránh lặp chủ ngữ trong “the woman who she teaches us”. Who đã là chủ ngữ, nên dùng “the woman who teaches us”.",
+    "questions":[
+      {"prompt":"The man ___ lives next door is a doctor.","options":["which","whose","who"],"correct":2,"explanation":"Who chỉ người và làm chủ ngữ của lives."},
+      {"prompt":"This is the student ___ phone was lost.","options":["whose","who","which"],"correct":0,"explanation":"Whose diễn tả quan hệ sở hữu với phone."},
+      {"prompt":"My laptop, ___ I bought last year, is broken.","options":["that","which","what"],"correct":1,"explanation":"Mệnh đề có dấu phẩy là không xác định, dùng which cho vật."}
+    ],
+    "reference":"b1"
+  },
+  {
+    "id":"passive","group":"Liên kết ý","title":"Câu bị động",
+    "summary":"Nhấn mạnh người hoặc vật chịu tác động của hành động.",
+    "rules":[
+      {"title":"Be + quá khứ phân từ","text":"Đưa đối tượng chịu tác động lên làm chủ ngữ. Chia be theo thời gian và chủ ngữ, sau đó dùng V3. Có thể thêm by để chỉ người thực hiện khi thông tin đó cần thiết.","pattern":"They clean the room. → The room is cleaned. · They built it. → It was built."},
+      {"title":"Giữ thời gian của câu","text":"Hiện tại đơn dùng am/is/are + V3. Quá khứ đơn dùng was/were + V3. Sau will, dùng be + V3. Cấu trúc bị động thường cần động từ có tân ngữ trong câu chủ động.","pattern":"The results will be announced tomorrow."}
+    ],
+    "examples":[["English is spoken in many countries.","Tiếng Anh được sử dụng ở nhiều quốc gia."],["This bridge was built in 1995.","Cây cầu này được xây dựng vào năm 1995."]],
+    "pitfall":"Cần đủ be và V3. Nói “The door was closed.” Các động từ như happen không dùng bị động trong nghĩa thông thường, như “The accident happened yesterday.”",
+    "questions":[
+      {"prompt":"These rooms ___ every morning.","options":["is cleaned","are cleaned","are clean by"],"correct":1,"explanation":"Rooms là số nhiều. Hiện tại đơn bị động dùng are cleaned."},
+      {"prompt":"This house ___ in 2000.","options":["was built","is build","was build"],"correct":0,"explanation":"In 2000 là quá khứ. V3 của build là built, nên dùng was built."},
+      {"prompt":"The email will ___ tomorrow.","options":["sent","be send","be sent"],"correct":2,"explanation":"Sau will, cấu trúc bị động là be + V3 sent."}
+    ],
+    "reference":"passive"
+  }
+]

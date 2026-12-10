@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Học ngữ pháp tiếng Anh · vigDict</title>
+    <!-- SOCIAL_META -->
+    <link rel="stylesheet" href="/dictionary.css?v=20261210g1">
+    <link rel="stylesheet" href="/grammar.css?v=20261210g1">
+    <script defer src="/grammar.js?v=20261210u1"></script>
+    <link rel="stylesheet" href="/ui.css?v=20261210s1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+</head>
+<body data-page="grammar">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand" aria-label="vigDict, trang chủ"><i>v</i>igDict</a>
+            <nav class="mode-nav" aria-label="Chế độ học">
+                <a href="/" class="mode-link">Từ điển</a>
+                <a href="/lptd" class="mode-link">Luyện nghe</a>
+                <a href="/grammar" class="mode-link" aria-current="page">Ngữ pháp</a>
+            </nav>
+        </div>
+    </header>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <main id="main-content" tabindex="-1" class="grammar-shell">
+        <section class="grammar-intro">
+            <h1>Ngữ pháp tiếng Anh</h1>
+            <p>16 chủ điểm, ví dụ song ngữ và bài tập có giải thích.</p>
+            <p id="progress" class="grammar-progress" aria-live="polite"></p>
+        </section>
+        <div class="grammar-layout">
+            <aside class="lesson-sidebar" aria-label="Danh sách bài học">
+                <details id="grammar-menu" class="grammar-menu" open>
+                <summary id="grammar-menu-label">Chọn bài học</summary>
+                <label for="lesson-search">Tìm bài học</label>
+                <input id="lesson-search" type="search" placeholder="Thì, mạo từ, bị động…" autocomplete="off">
+                <nav id="lesson-list" aria-label="Chọn bài ngữ pháp"></nav>
+                </details>
+            </aside>
+            <div>
+                <p id="load-status" role="status">Đang tải bài học…</p>
+                <article id="lesson" class="grammar-lesson" hidden></article>
+                <noscript>Bật JavaScript để đọc bài học và làm bài tập.</noscript>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand"><a href="/" class="footer-logo"><i>v</i>igDict</a><span>Học tiếng Anh mỗi ngày</span></div>
+            <nav class="footer-links" aria-label="Liên kết chân trang">
+                <a href="/">Từ điển</a><a href="/lptd">Luyện nghe</a><a href="/grammar">Ngữ pháp</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

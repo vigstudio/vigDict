@@ -1,0 +1,51 @@
+name: vigdict
+services:
+  app:
+    image: vigdict-app:latest
+    build:
+      context: .
+      network: host
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./public/media:/app/public/media
+      - ./storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8471/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  postgres:
+    image: postgres:19.0
+    network_mode: host
+    restart: unless-stopped
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-p", "25432"]
+    environment:
+      POSTGRES_DB: vigdict
+      POSTGRES_USER: vigdict
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 25432 -U vigdict -d vigdict"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:8.12
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server", "--bind", "127.0.0.1", "--port", "26379", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-h", "127.0.0.1", "-p", "26379", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:
