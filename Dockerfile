@@ -25,6 +25,7 @@ WORKDIR /app
 COPY --from=builder /build/target/release/vigdict /app/vigdict
 COPY public ./public
 COPY scripts ./scripts
+COPY tests ./tests
 RUN mkdir -p /app/public/media /app/storage/tts /app/storage/logs /app/data
 EXPOSE 8471
 CMD ["/app/vigdict", "serve", "--host", "0.0.0.0", "--port", "8471"]

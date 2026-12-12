@@ -29,8 +29,6 @@ KOKORO_VOICES = {
     ("us", "m"): ("am_fenrir", "en-us", 0.90),
     ("uk", "f"): ("bf_emma", "en-gb", 0.95),
     ("uk", "m"): ("bm_fable", "en-gb", 0.90),
-    ("in", "f"): ("hf_alpha", "en-gb", 0.94),
-    ("in", "m"): ("hm_omega", "en-gb", 0.90),
 }
 
 
@@ -118,6 +116,8 @@ def main():
 
             key = (accent, gender) if (accent, gender) in EDGE_VOICES else ("us", "f")
             samples = None
+            engine = "edge-tts"
+            voice = EDGE_VOICES[key]
             sample_rate = 24000
             if os.environ.get("VIGDICT_OFFLINE_TTS") != "1":
                 try:
@@ -129,9 +129,10 @@ def main():
 
             if samples is None:
                 if key not in KOKORO_VOICES:
-                    raise RuntimeError("Australian voice requires a connection for uncached audio")
+                    raise RuntimeError("This accent requires a connection for uncached audio")
                 k = get_kokoro()
                 voice, lang, speed = KOKORO_VOICES[key]
+                engine = "kokoro-82m"
                 samples, sample_rate = k.create(text, voice=voice, speed=speed, lang=lang)
                 if gender == "m":
                     samples = enhance_male_clarity(samples, sample_rate)
@@ -144,9 +145,14 @@ def main():
             try:
                 sf.write(str(tmp_path), normalized, sample_rate, format="WAV", subtype="PCM_16")
                 tmp_path.replace(out)
+                metadata = {"engine": engine, "voice": voice, "accent": key[0], "gender": key[1]}
+                meta_path = out.with_suffix(".json")
+                meta_tmp = tmp_path.with_suffix(".json")
+                meta_tmp.write_text(json.dumps(metadata), encoding="utf-8")
+                meta_tmp.replace(meta_path)
             finally:
                 tmp_path.unlink(missing_ok=True)
-            print(json.dumps({"ok": True}), flush=True)
+            print(json.dumps({"ok": True, **metadata}), flush=True)
         except Exception as err:
             print(json.dumps({"ok": False, "error": str(err)}), flush=True)
 

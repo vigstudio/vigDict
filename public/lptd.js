@@ -410,7 +410,7 @@ function stripSpeakerPrefix(text) {
 }
 
 function ttsUrlFor(text, accent = voicePref.accent, gender = voicePref.gender) {
-    return "/api/tts?" + new URLSearchParams({ q: stripSpeakerPrefix(text), accent, gender });
+    return "/api/tts?" + new URLSearchParams({ v: "4", q: stripSpeakerPrefix(text), accent, gender });
 }
 
 function unitHasCues() {
@@ -821,13 +821,10 @@ function renderPopup(word, entry, sentIdx) {
     }
 
     if (entry) {
-        if (entry.vi && entry.vi.length) {
-            const vi = [...new Set(entry.vi.map(t => t.word))].slice(0, 5).join(", ");
-            add(wordPop, "p", "Tiếng Việt: " + vi, "pop-vi");
-        }
         const defs = add(wordPop, "ol", "", "pop-defs");
         for (const sense of (entry.senses || []).slice(0, 3)) {
-            add(defs, "li", (sense.glosses || []).join(" — "));
+            const item = add(defs, "li", (sense.glosses || []).join(" — "));
+            if (sense.vi?.length) add(item, "p", [...new Set(sense.vi.map(t => t.word))].join(", "), "pop-vi");
         }
     } else {
         add(wordPop, "p", "Không tìm thấy từ này trong từ điển.", "muted-note");

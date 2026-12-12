@@ -119,7 +119,7 @@ fn word_preview(word: &str, entries: &[Value]) -> Preview {
             .is_some_and(|senses| !senses.is_empty())
     });
     let definition = entry
-        .and_then(|entry| entry["vi"].as_array())
+        .and_then(|entry| entry["senses"][0]["vi"].as_array())
         .and_then(|translations| translations.first())
         .and_then(|translation| translation["word"].as_str())
         .or_else(|| entry.and_then(|entry| entry["senses"][0]["glosses"][0].as_str()));
@@ -586,8 +586,8 @@ mod tests {
 
     #[test]
     fn image_handles_vietnamese_ipa_and_long_unbroken_words() {
-        let entries = [json!({"vi":[{"word":"lời giải thích tiếng Việt"}],
-            "senses":[{"glosses":["definition"]}], "sounds":[{"ipa":"/ˌɪntəˈnæʃənəl/"}]})];
+        let entries = [json!({
+            "senses":[{"glosses":["definition"],"vi":[{"word":"lời giải thích tiếng Việt"}]}], "sounds":[{"ipa":"/ˌɪntəˈnæʃənəl/"}]})];
         let preview = word_preview(&"a".repeat(180), &entries);
         let png = render_image(&preview).unwrap();
         let image = image::load_from_memory(&png).unwrap();

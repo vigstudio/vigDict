@@ -1209,3 +1209,22 @@ footer {
     outline: 2px solid #f0ad4e;
     outline-offset: 2px;
 }
+/* Dictionary source context and pronunciation availability. */
+.source-note, .voice-note { color: var(--muted, #62716e); font-size: .8rem; line-height: 1.6; }
+.voice-note { margin: 16px 0 8px; }
+.voice-option { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.voice-option small, .human-clip small { color: var(--muted, #62716e); font-size: .7rem; max-width: 130px; }
+.voice-option .flag-btn { gap: 6px; }
+.human-clip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.translation-contexts { margin: 18px 0; padding: 14px 16px; border: 1px solid #d9e4df; border-radius: 10px; background: #f5f9f6; }
+.translation-contexts summary { cursor: pointer; font-weight: 600; }
+.translation-contexts dt { margin-top: 12px; color: #52645b; font-size: .85rem; }
+.translation-contexts dd { margin: 3px 0 0; font-weight: 600; }
+.sense-vi { margin: 8px 0; color: #176a51; font-weight: 600; }
+.sense-example { margin: 10px 0; }
+.sense-example .example { display: block; }
+.sense-example cite, .example-translation { display: block; margin-top: 4px; color: #62716e; font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
+.search-help { margin-bottom: 18px; padding: 16px 20px; border: 1px solid #cddfd5; border-radius: 12px; background: #f1f7f3; }
+.search-help h3 { margin: 0 0 10px; font-size: .95rem; }
+.search-help-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 8px 0; }
+.search-help-item span { color: #52645b; font-size: .85rem; overflow-wrap: anywhere; }

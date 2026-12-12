@@ -179,6 +179,27 @@ cargo test --locked
 
 Kiểm tra Rust bao gồm audio, timestamp, voice, metadata chia sẻ và kết xuất ảnh OG. Khi thay bộ dựng ảnh, kiểm tra thêm ảnh thực tế với tiếng Việt, IPA và từ dài.
 
+Kiểm tra tra cứu 100 từ thông dụng, dạng biến đổi và chính tả trên ứng dụng đang chạy:
+
+~~~bash
+uv run scripts/check_dictionary.py
+uv run scripts/check_dictionary.py --url https://vigdict.com
+uv run --with "psycopg[binary]>=3.2,<4" --with "python-dotenv>=1,<2" -m unittest discover -s tests
+~~~
+
+Danh sách nằm tại `tests/dictionary-cases.json`. Đây là kiểm tra hồi quy về dữ liệu và hành vi tra cứu, không phải chứng nhận nội dung đã được biên tập thủ công. Bản dịch gắn trực tiếp với từng nghĩa được giữ lại. Các bản dịch có dấu hiệu ghép nghĩa sau xử lý (`_dis1`), hoặc nằm ở cấp mục từ, chỉ được gắn vào một nghĩa khi ngữ cảnh khớp duy nhất. Các trường hợp còn lại được trình bày riêng theo nhãn ngữ cảnh. [Tài liệu Wiktextract](https://aclanthology.org/2022.lrec-1.140/) giải thích sự khác biệt giữa dữ liệu trích xuất và bước phân giải nghĩa sau xử lý.
+
+Để bổ sung metadata nguồn cho bộ từ kiểm tra trên database hiện có:
+
+~~~bash
+uv run scripts/enrich_dictionary.py --snapshot data/english.jsonl.gz
+uv run scripts/enrich_dictionary.py --apply data/quality-enrichment.jsonl.gz
+~~~
+
+Trình bổ sung chỉ cập nhật mục từ có từ loại và các định nghĩa khớp snapshot. Bản cũ được lưu trong `storage/backups/` trước khi commit giao dịch; đường dẫn audio hiện có được giữ nguyên. Bộ nhập đầy đủ cũng giữ dạng biến đổi, quan hệ dạng gốc, nguồn ví dụ và bản dịch nằm bên trong từng nghĩa.
+
+Giọng tổng hợp hiển thị trạng thái tải riêng cho từng giọng. Audio mới lưu metadata engine/voice bên cạnh WAV. Fallback Kokoro chỉ áp dụng cho Mỹ/Anh; Úc và Ấn Độ cần mạng để tạo audio chưa lưu.
+
 ## Giấy phép và ghi nguồn
 
 Mã nguồn và nội dung nguyên gốc của vigDict được phát hành theo [MIT License](LICENSE), Copyright © 2026 VigStudio and contributors.

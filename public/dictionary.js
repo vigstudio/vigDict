@@ -244,6 +244,7 @@ async function playUrl(url, button) {
         if (!entry) {
             const response = await fetch(url);
             if (!response.ok) throw new Error("audio fetch failed");
+            if (button.dataset.accent) refreshVoiceStatus(button.closest(".webtop"), input.value.trim());
             const raw = await response.arrayBuffer();
             const buffer = await audioCtx.decodeAudioData(raw);
             const gain = normalizeBufferInPlace(buffer);
@@ -268,7 +269,7 @@ async function playUrl(url, button) {
     } catch {
         if (activeButton === button) {
             stopPlayback();
-            statusLine.textContent = "Không phát được âm thanh lúc này.";
+            statusLine.textContent = "Không phát được âm thanh. Bản thu chưa tải và giọng Úc/Ấn Độ chưa lưu cần kết nối mạng.";
         }
     }
 }
@@ -349,6 +350,24 @@ function makeFlagButton(parent, flagCode, shortLabel, url, ariaLabel) {
     return btn;
 }
 
+async function refreshVoiceStatus(root, word) {
+    try {
+        const response = await fetch("/api/tts/status?" + new URLSearchParams({ q: word }), { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!root.isConnected) return;
+        for (const voice of data.voices || []) {
+            const button = root.querySelector(`[data-accent="${voice.accent}"][data-gender="${voice.gender}"]`);
+            if (!button) continue;
+            const label = button.parentElement.querySelector("small");
+            const engine = voice.source?.engine === "kokoro-82m" ? "Kokoro" : voice.source?.engine === "edge-tts" ? "Microsoft Neural" : "Tổng hợp";
+            const state = voice.cached ? "Đã tải · " + engine : voice.offline_fallback ? "Có thể tạo offline" : "Cần mạng";
+            label.textContent = state;
+            button.title = button.getAttribute("aria-label") + " · " + state;
+        }
+    } catch {}
+}
+
 function renderPhonetics(webtop, entry) {
     const sounds = entry.sounds || [];
     const ukIpa = sounds.find(s => s.ipa && hasAnyTag(s, UK_TAGS))?.ipa;
@@ -372,8 +391,9 @@ function renderPhonetics(webtop, entry) {
         }
     }
 
-    // 2 separate blocks: Nam (Male) & Nữ (Female) with country flag buttons
+    // Synthetic voices are explicitly separate from source recordings.
     if (neuralTtsReady) {
+        add(webtop, "p", "Giọng tổng hợp · Từ có nhiều cách đọc nên đối chiếu bản thu người thật và từ loại.", "voice-note");
         const blocks = add(webtop, "div", "", "voice-blocks");
         for (const [gender, cls, title] of [
             ["m", "male", "♂ Nam"],
@@ -384,14 +404,17 @@ function renderPhonetics(webtop, entry) {
             add(block, "span", title, "voice-block-title");
             const row = add(block, "div", "", "flag-row");
             for (const acc of ACCENTS) {
-                const url = "/api/tts?" + new URLSearchParams({ q: entry.word, accent: acc.code, gender });
-                const btn = makeFlagButton(row, acc.code, acc.code.toUpperCase(), url, `Giọng ${gender === "m" ? "Nam" : "Nữ"} · ${acc.name}`);
-                btn.classList.add("icon-only");
+                const url = "/api/tts?" + new URLSearchParams({ v: "4", q: entry.word, accent: acc.code, gender });
+                const option = add(row, "div", "", "voice-option");
+                const btn = makeFlagButton(option, acc.code, acc.name, url, `Giọng ${gender === "m" ? "Nam" : "Nữ"} · ${acc.name}`);
+                add(option, "small", "Đang kiểm tra…");
                 btn.dataset.accent = acc.code;
                 btn.dataset.gender = gender;
             }
         }
     }
+
+    refreshVoiceStatus(webtop, entry.word);
 
     // Compact row for real human Wikimedia recordings (local or on-demand cached from Wikimedia Commons)
     const locals = [...new Map(
@@ -401,7 +424,8 @@ function renderPhonetics(webtop, entry) {
     ).values()];
     if (locals.length) {
         const humanRow = add(webtop, "div", "", "human-row");
-        add(humanRow, "span", "Bản thu gốc:");
+        add(humanRow, "span", "Người thật · Wikimedia:");
+        webtop.insertBefore(humanRow, webtop.querySelector(".voice-note"));
         for (const sound of locals) {
             const wrap = add(humanRow, "span", "", "human-clip");
             const flagCode = flagCodeForSound(sound);
@@ -413,10 +437,14 @@ function renderPhonetics(webtop, entry) {
                 : "/api/wikimedia?" + new URLSearchParams({ word: entry.word, local: sound.fetch_local });
             const btn = makeFlagButton(wrap, flagCode, shortName, playSrc, "Bản thu người thật · " + fullTag);
             btn.classList.add("human-btn");
+            add(wrap, "small", sound.local ? "Đã tải" : "Cần mạng để tải");
             if (sound.audio) {
                 const credit = add(wrap, "a", "↗", "credit-link");
                 credit.href = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(sound.audio);
-                credit.title = "Nguồn bản thu trên Wikimedia Commons";
+                credit.title = "Nguồn, tác giả và giấy phép bản thu trên Wikimedia Commons";
+                credit.setAttribute("aria-label", credit.title);
+                credit.target = "_blank";
+                credit.rel = "noopener";
             }
         }
     }
@@ -457,6 +485,13 @@ function appendGloss(container, sense) {
         ? `${glosses[0]} — ${glosses[1]}`
         : glosses.join(" › ");
     if ((sense.tags || []).includes("form-of")) {
+        const lemma = sense.form_of?.[0]?.word;
+        if (lemma) {
+            container.append(document.createTextNode(text + " · "));
+            const link = add(container, "a", "Tra " + lemma, "lemma-link");
+            link.href = "?" + new URLSearchParams({ q: lemma });
+            return;
+        }
         const match = FORM_OF_RE.exec(text);
         if (match) {
             container.append(document.createTextNode(match[1]));
@@ -488,17 +523,45 @@ function renderSenseItem(list, sense, number) {
     const defSpan = add(body, "span", "", "def-text");
     appendGloss(defSpan, sense);
 
+    if (sense.vi?.length) add(body, "p", [...new Set(sense.vi.map(t => t.word))].join(", "), "sense-vi");
     const ordered = pickConciseExamples(sense.examples);
     if (ordered.length) {
-        add(body, "span", ordered[0], "example");
+        renderExample(body, ordered[0], sense);
     }
     if (ordered.length > 1) {
         const details = add(body, "details", "", "extra-ex");
         add(details, "summary", `Thêm ${ordered.length - 1} ví dụ`);
         for (const ex of ordered.slice(1, 5)) {
-            add(details, "span", ex, "example");
+            renderExample(details, ex, sense);
         }
     }
+}
+
+function renderTranslationContexts(card, entry) {
+    const mapped = new Set((entry.senses || []).flatMap(s => (s.vi || []).map(t => JSON.stringify(t))));
+    const groups = new Map();
+    for (const t of entry.vi || []) {
+        if (mapped.has(JSON.stringify(t))) continue;
+        const label = t.sense || "Chưa có nhãn ngữ cảnh trong nguồn";
+        if (!groups.has(label)) groups.set(label, new Set());
+        groups.get(label).add(t.word);
+    }
+    if (!groups.size) return;
+    const box = add(card, "details", "", "translation-contexts");
+    add(box, "summary", "Bản dịch tiếng Việt theo ngữ cảnh (" + groups.size + ")");
+    const list = add(box, "dl");
+    for (const [label, words] of groups) {
+        add(list, "dt", label);
+        add(list, "dd", [...words].join(", "));
+    }
+}
+
+function renderExample(parent, text, sense) {
+    const detail = (sense.example_details || []).find(ex => ex.text === text);
+    const box = add(parent, "blockquote", "", "sense-example");
+    add(box, "span", text, "example");
+    if (detail?.translation) add(box, "span", detail.translation, "example-translation");
+    if (detail?.ref) add(box, "cite", detail.ref);
 }
 
 function entryTabLabel(entry, entries) {
@@ -520,6 +583,7 @@ function activateEntry(index) {
     stopPlayback();
     renderEntrySelectors();
     renderActiveEntry();
+    if (currentLookup) showSearchHelp(input.value.trim(), currentLookup.signal, true);
     posTabs.children[index]?.focus({ preventScroll: true });
 }
 
@@ -622,15 +686,8 @@ function renderActiveEntry() {
 
     renderPhonetics(webtop, entry);
 
-    // Highlight Vietnamese translations right near the top!
-    if (entry.vi && entry.vi.length) {
-        const translations = [...new Set(
-            entry.vi.map(t => (t.sense ? `${t.word} (${t.sense})` : t.word))
-        )];
-        const viBox = add(card, "p", "", "vi-box");
-        add(viBox, "strong", "Tiếng Việt: ");
-        viBox.append(document.createTextNode(translations.join(", ")));
-    }
+    renderTranslationContexts(card, entry);
+    add(card, "p", "Nguồn: Wiktionary · Bản dịch được giữ theo ngữ cảnh trong nguồn.", "source-note");
 
     // Separate modern senses vs archaic/obsolete/rare senses so long verbs/adjs stay clean.
     const allSenses = entry.senses || [];
@@ -790,7 +847,7 @@ function renderWelcome(signal) {
     const listen = add(actions, "button", "Nghe phát âm", "wod-play");
     listen.type = "button";
     listen.dataset.label = "Nghe phát âm";
-    listen.onclick = () => playUrl("/api/tts?" + new URLSearchParams({ q: word.word, accent: "uk", gender: "f" }), listen);
+    listen.onclick = () => playUrl("/api/tts?" + new URLSearchParams({ v: "4", q: word.word, accent: "uk", gender: "f" }), listen);
     const more = add(actions, "a", "Xem mục từ ↗");
     more.href = link.getAttribute("href");
     const groups = document.querySelector("#home-word-groups");
@@ -860,7 +917,7 @@ function updatePageMetadata(entry) {
         url.searchParams.set("q", entry.word);
         image.searchParams.set("q", entry.word);
         title = entry.word + " · Nghĩa và phát âm · vigDict";
-        description = entry.vi?.[0]?.word || entry.senses?.[0]?.glosses?.[0] || "Tra nghĩa, phiên âm và cách dùng của từ này trên vigDict.";
+        description = entry.senses?.[0]?.vi?.[0]?.word || entry.senses?.[0]?.glosses?.[0] || "Tra nghĩa, phiên âm và cách dùng của từ này trên vigDict.";
     } else {
         image.searchParams.set("page", "home");
     }
@@ -997,27 +1054,26 @@ function scheduleSuggest() {
     }, 120);
 }
 
-async function showFallbackHints(word, signal) {
-    if (word.length < 3 || word.length > 40) return;
-    let prefix = word.slice(0, -1);
-    for (let step = 0; step < 5 && prefix.length >= 2; step++) {
-        try {
-            const hints = await fetchSuggestions(prefix, signal);
-            if (signal.aborted) return;
-            if (hints.length) {
-                const box = add(results, "div", "", "hints");
-                add(box, "span", "Gợi ý gần đúng:", "side-title");
-                for (const hint of hints.slice(0, 6)) {
-                    const link = add(box, "a", hint, "chip");
-                    link.href = "?" + new URLSearchParams({ q: hint });
-                }
-                return;
-            }
-        } catch {
-            return;
+async function showSearchHelp(word, signal, hasEntries) {
+    try {
+        const response = await fetch("/api/search-help?" + new URLSearchParams({ q: word }), { signal });
+        if (!response.ok) return;
+        const help = await response.json();
+        if (signal.aborted) return;
+        const items = hasEntries ? help.lemmas : help.corrections.map(word => ({ word }));
+        if (!items.length) return;
+        const box = document.createElement("section");
+        box.className = "search-help";
+        add(box, "h3", hasEntries ? (items.every(item => item.kind === "spelling") ? "Chính tả gợi ý" : "Tra dạng gốc / cách viết khác") : "Bạn có muốn tra");
+        for (const item of items) {
+            const row = add(box, "div", "", "search-help-item");
+            const link = add(row, "a", item.word, "chip");
+            link.href = "?" + new URLSearchParams({ q: item.word });
+            if (item.description) add(row, "span", item.description);
         }
-        prefix = prefix.slice(0, -1);
-    }
+        results.querySelector(".search-help")?.remove();
+        results.prepend(box);
+    } catch {}
 }
 
 async function search() {
@@ -1057,7 +1113,7 @@ async function search() {
         if (!entries.length) {
             updatePageMetadata({ word });
             statusLine.textContent = "Chưa tìm thấy “" + word + "”. Hãy kiểm tra chính tả hoặc chọn một từ gợi ý.";
-            await showFallbackHints(word, signal);
+            await showSearchHelp(word, signal, false);
             return;
         }
         statusLine.textContent = "";
@@ -1069,6 +1125,7 @@ async function search() {
         renderEntrySelectors();
         syncShellLayout();
         renderActiveEntry();
+        await showSearchHelp(word, signal, true);
     } catch {
         if (!signal.aborted) {
             results.setAttribute("aria-busy", "false");

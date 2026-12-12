@@ -8,6 +8,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -17,7 +18,19 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def sense_key(text):
+    return " ".join(re.sub(r"[^\w\s]", "", text.casefold()).split())
+
+
 def compact(entry):
+    def vietnamese(items):
+        return [{"word": t["word"], "sense": t.get("sense", "")} for t in items
+                if t.get("code", t.get("lang_code")) == "vi" and t.get("word")]
+
+    translations = list(entry.get("translations", []))
+    for sense in entry.get("senses", []):
+        translations.extend(sense.get("translations", []))
+
     sounds = []
     for sound in entry.get("sounds", []):
         item = {k: sound[k] for k in ("ipa", "tags", "note", "audio") if sound.get(k)}
@@ -35,11 +48,23 @@ def compact(entry):
         if not sense.get("glosses"):
             continue
         examples = [example["text"] for example in sense.get("examples", []) if example.get("text")]
-        senses.append({"glosses": sense["glosses"], "examples": examples, "tags": sense.get("tags", [])})
+        senses.append({
+            "id": sense.get("id"), "glosses": sense["glosses"], "examples": examples,
+            "tags": sense.get("tags", []), "form_of": sense.get("form_of", []), "alt_of": sense.get("alt_of", []),
+            "example_details": [{k: ex[k] for k in ("text", "translation", "ref", "type") if ex.get(k)}
+                                for ex in sense.get("examples", []) if ex.get("text")],
+            # Post-processed _dis1 assignments may be ambiguous; keep their context at entry level.
+            "vi_source": "sense" if vietnamese([t for t in sense.get("translations", []) if "_dis1" not in t]) else "matched-context",
+            "vi": vietnamese([t for t in sense.get("translations", []) if "_dis1" not in t]) or [{"word": t["word"], "sense": t.get("sense", "")} for t in translations
+                   if t.get("code", t.get("lang_code")) == "vi" and t.get("word")
+                   and t.get("sense") and sense_key(t["sense"]) in {sense_key(g) for g in sense["glosses"]}
+                   and sum(any(sense_key(g) == sense_key(t["sense"]) for g in s.get("glosses", []))
+                           for s in entry.get("senses", [])) == 1],
+        })
     return {
         "word": entry["word"], "pos": entry.get("pos"), "senses": senses, "sounds": sounds,
-        "vi": [{"word": t["word"], "sense": t.get("sense", "")} for t in entry.get("translations", [])
-               if t.get("code", t.get("lang_code")) == "vi" and t.get("word")],
+        "forms": [{"form": f["form"], "tags": f.get("tags", [])} for f in entry.get("forms", []) if f.get("form")],
+        "vi": list({(t["word"], t["sense"]): t for t in vietnamese(translations)}.values()),
     }
 
 

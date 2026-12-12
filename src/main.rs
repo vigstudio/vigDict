@@ -1,4 +1,5 @@
 mod social;
+mod search;
 
 use laravel::axum::{
     Json,
@@ -84,8 +85,8 @@ fn fnv1a_128_hex(input: &str) -> String {
 }
 
 fn tts_cache_path(accent: &str, gender: &str, text: &str) -> PathBuf {
-    let key = format!("v3:{accent}:{gender}:{}", text.to_lowercase());
-    Path::new("storage/tts").join(format!("v3-{accent}-{gender}-{}.wav", fnv1a_128_hex(&key)))
+    let key = format!("v4:{accent}:{gender}:{text}");
+    Path::new("storage/tts").join(format!("v4-{accent}-{gender}-{}.wav", fnv1a_128_hex(&key)))
 }
 
 impl TtsWorker {
@@ -185,11 +186,34 @@ fn warm_tts_worker() {
     }
 }
 
-async fn tts_status() -> Json<Value> {
-    Json(json!({
+#[derive(Default, Deserialize)]
+struct TtsStatusQuery { q: Option<String> }
+
+fn tts_metadata(path: &Path) -> Value {
+    std::fs::read(path.with_extension("json")).ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or(Value::Null)
+}
+
+async fn tts_status(Query(query): Query<TtsStatusQuery>) -> Response {
+    let offline = Path::new("data/tts/kokoro-v1.0.int8.onnx").is_file()
+        && Path::new("data/tts/voices-v1.0.bin").is_file();
+    let text = query.q.as_deref().unwrap_or("").trim();
+    let mut voices = Vec::new();
+    if !text.is_empty() && text.len() <= 600 {
+        for accent in ["us", "uk", "in", "au"] {
+            for gender in ["m", "f"] {
+                let path = tts_cache_path(accent, gender, text);
+                voices.push(json!({"accent":accent,"gender":gender,"cached":path.is_file(),
+                    "source":tts_metadata(&path), "offline_fallback":offline && matches!(accent,"us"|"uk")}));
+            }
+        }
+    }
+    ([(header::CACHE_CONTROL,"no-store")], Json(json!({
         "available": tts_available(),
-        "engine": "kokoro-82m",
-    }))
+        "engine": "edge-tts",
+        "offline_accents": if offline { vec!["us", "uk"] } else { vec![] },
+        "voices": voices,
+    }))).into_response()
 }
 
 async fn tts(Query(params): Query<TtsQuery>) -> Response {
@@ -198,22 +222,28 @@ async fn tts(Query(params): Query<TtsQuery>) -> Response {
         return (StatusCode::BAD_REQUEST, "Invalid text").into_response();
     }
     if !tts_available() {
-        return (StatusCode::SERVICE_UNAVAILABLE, "Offline neural TTS is not installed").into_response();
+        return (StatusCode::SERVICE_UNAVAILABLE, "TTS runtime is not installed").into_response();
     }
     let accent = normalize_accent(params.accent.as_deref());
     let gender = normalize_gender(params.gender.as_deref());
     let out = tts_cache_path(accent, gender, text);
+    let metadata_path = out.clone();
     let owned_text = text.to_string();
     match task::spawn_blocking(move || synthesize_blocking(owned_text, accent, gender, out)).await {
-        Ok(Ok(bytes)) => (
+        Ok(Ok(bytes)) => {
+            let metadata = tts_metadata(&metadata_path);
+            (
             StatusCode::OK,
             [
                 (header::CONTENT_TYPE, "audio/wav"),
                 (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+                (header::HeaderName::from_static("x-tts-engine"), metadata["engine"].as_str().unwrap_or("unknown")),
+                (header::HeaderName::from_static("x-tts-voice"), metadata["voice"].as_str().unwrap_or("unknown")),
             ],
             bytes,
         )
-            .into_response(),
+            .into_response()
+        },
         _ => (StatusCode::INTERNAL_SERVER_ERROR, "TTS synthesis failed").into_response(),
     }
 }
@@ -343,7 +373,7 @@ async fn lookup_entries(word: &str) -> laravel::Result<Vec<Value>> {
         return Ok(Vec::new());
     }
     // Preserve the query spelling for words whose capitalisation changes the meaning.
-    let key = format!("lookup:v1:{word}");
+    let key = format!("lookup:v2:{word}");
     if let Ok(Some(entries)) = cache::get::<Vec<Value>>(&key).await {
         return Ok(entries);
     }
@@ -353,12 +383,34 @@ async fn lookup_entries(word: &str) -> laravel::Result<Vec<Value>> {
     ).select().await?;
     let mut entries = Vec::with_capacity(rows.len());
     for row in rows {
-        entries.push(serde_json::from_str(&row.try_get::<String>(0)?)?);
+        let mut entry: Value = serde_json::from_str(&row.try_get::<String>(0)?)?;
+        attach_translations(&mut entry);
+        entries.push(entry);
     }
     if !entries.is_empty() {
         let _ = cache::put(&key, &entries, Duration::from_secs(300)).await;
     }
     Ok(entries)
+}
+
+fn translation_key(text: &str) -> String {
+    text.to_lowercase().chars().filter(|c| c.is_alphanumeric() || c.is_whitespace())
+        .collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn attach_translations(entry: &mut Value) {
+    let translations = entry["vi"].as_array().cloned().unwrap_or_default();
+    let Some(senses) = entry["senses"].as_array_mut() else { return; };
+    let keys: Vec<Vec<String>> = senses.iter().map(|sense| sense["glosses"].as_array().into_iter().flatten()
+        .filter_map(Value::as_str).map(translation_key).collect()).collect();
+    for (index,sense) in senses.iter_mut().enumerate() {
+        if sense["vi_source"].as_str() == Some("sense") { continue; }
+        let matched: Vec<Value> = translations.iter().filter(|t| {
+            let key = translation_key(t["sense"].as_str().unwrap_or(""));
+            !key.is_empty() && keys[index].contains(&key) && keys.iter().filter(|k| k.contains(&key)).count()==1
+        }).cloned().collect();
+        sense["vi"] = json!(matched);
+    }
 }
 
 fn prefix_upper_bound(prefix: &str) -> Option<String> {
@@ -903,6 +955,7 @@ fn main() -> ExitCode {
                 route.post("/api/admin/logout", admin_logout);
                 route.get("/api/lookup", lookup);
                 route.get("/api/suggest", suggest);
+                route.get("/api/search-help", search::help);
                 route.get("/api/tts/status", tts_status);
                 route.get("/api/tts", tts);
                 route.get("/api/wikimedia", wikimedia_audio);
@@ -920,6 +973,19 @@ fn main() -> ExitCode {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn translations_are_only_attached_to_one_matching_sense() {
+        let mut entry = json!({"senses":[{"glosses":["Financial institution."]},{"glosses":["An edge of a river."]}],
+            "vi":[{"word":"ngân hàng","sense":"financial institution"},{"word":"bờ sông","sense":"river bank"}, {"word":"chưa phân loại","sense":""}]});
+        attach_translations(&mut entry);
+        assert_eq!(entry["senses"][0]["vi"][0]["word"],"ngân hàng");
+        assert_eq!(entry["senses"][1]["vi"],json!([]));
+        assert_eq!(entry["vi"].as_array().unwrap().len(),3);
+        entry["senses"][1]["glosses"]=json!(["Financial institution."]);
+        attach_translations(&mut entry);
+        assert_eq!(entry["senses"][0]["vi"],json!([]));
+    }
 
     #[test]
     fn keeps_only_existing_local_audio_files() {
@@ -971,7 +1037,7 @@ mod tests {
         assert_eq!(normalize_gender(Some("Nam")), "m");
         assert_eq!(normalize_gender(Some("f")), "f");
         assert_eq!(normalize_gender(None), "f");
-        assert_eq!(
+        assert_ne!(
             tts_cache_path("us", "f", "Serendipity"),
             tts_cache_path("us", "f", "serendipity")
         );
