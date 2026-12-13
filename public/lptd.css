@@ -39,7 +39,7 @@
     background: var(--tint);
 }
 
-.book-tab[aria-selected="true"] {
+.book-tab[aria-pressed="true"] {
     background: var(--navy);
     border-color: var(--navy);
     color: #fff;

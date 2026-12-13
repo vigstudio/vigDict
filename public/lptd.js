@@ -42,12 +42,6 @@ const wsIncludeKey = $("#ws-include-key");
 const wsTypeBtns = [...document.querySelectorAll(".ws-type")];
 const wordPop = $("#word-pop");
 
-const ACCENTS = [
-    { code: "us", name: "Mỹ" },
-    { code: "uk", name: "Anh" },
-    { code: "in", name: "Ấn Độ" },
-    { code: "au", name: "Úc" },
-];
 const POS_VI = {
     noun: "Danh từ", verb: "Động từ", adj: "Tính từ", adv: "Trạng từ",
     name: "Tên riêng", phrase: "Cụm từ", prep: "Giới từ", pron: "Đại từ",
@@ -153,55 +147,6 @@ function toggleSavedWord(word) {
     try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch {}
     return next.some(w => w.toLowerCase() === word.toLowerCase());
 }
-
-function makeFlagSvg(code) {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 16");
-    svg.setAttribute("class", "flag-svg");
-    svg.setAttribute("aria-hidden", "true");
-    const el = (tag, attrs) => {
-        const node = document.createElementNS(ns, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        svg.append(node);
-    };
-    if (code === "us") {
-        el("rect", { width: "24", height: "16", fill: "#fff" });
-        for (let y = 0; y < 16; y += 2.46) el("rect", { y: String(y), width: "24", height: "1.23", fill: "#b22234" });
-        el("rect", { width: "10.5", height: "8.6", fill: "#3c3b6e" });
-        for (let r = 0; r < 3; r++) {
-            for (let c = 0; c < 4; c++) {
-                el("circle", { cx: String(1.6 + c * 2.4), cy: String(1.8 + r * 2.5), r: "0.55", fill: "#fff" });
-            }
-        }
-    } else if (code === "uk") {
-        el("rect", { width: "24", height: "16", fill: "#012169" });
-        el("path", { d: "M0,0 L24,16 M24,0 L0,16", stroke: "#fff", "stroke-width": "3.2" });
-        el("path", { d: "M0,0 L24,16 M24,0 L0,16", stroke: "#c8102e", "stroke-width": "1.6" });
-        el("path", { d: "M12,0 V16 M0,8 H24", stroke: "#fff", "stroke-width": "4.6" });
-        el("path", { d: "M12,0 V16 M0,8 H24", stroke: "#c8102e", "stroke-width": "2.6" });
-    } else if (code === "in") {
-        el("rect", { width: "24", height: "5.33", fill: "#ff9933" });
-        el("rect", { y: "5.33", width: "24", height: "5.34", fill: "#fff" });
-        el("rect", { y: "10.67", width: "24", height: "5.33", fill: "#138808" });
-        el("circle", { cx: "12", cy: "8", r: "2", fill: "none", stroke: "#000080", "stroke-width": "0.8" });
-        el("circle", { cx: "12", cy: "8", r: "0.5", fill: "#000080" });
-    } else if (code === "au") {
-        el("rect", { width: "24", height: "16", fill: "#00008b" });
-        el("path", { d: "M0,0 L12,8 M12,0 L0,8", stroke: "#fff", "stroke-width": "1.4" });
-        el("path", { d: "M6,0 V8 M0,4 H12", stroke: "#fff", "stroke-width": "2.2" });
-        el("path", { d: "M6,0 V8 M0,4 H12", stroke: "#c8102e", "stroke-width": "1.2" });
-        for (const [cx, cy, r] of [[6, 12, 1.3], [18, 4.5, 0.9], [20.5, 7.5, 0.9], [17.5, 11.5, 1.0], [15, 7.5, 0.8]]) {
-            el("circle", { cx: String(cx), cy: String(cy), r: String(r), fill: "#fff" });
-        }
-    } else {
-        el("rect", { width: "24", height: "16", fill: "#dfe7f2" });
-        el("circle", { cx: "12", cy: "8", r: "4.5", fill: "none", stroke: "#3b5978", "stroke-width": "1.4" });
-    }
-    return svg;
-}
-
-/* ---------- Audio engine: normalized clips, time-stretched slow playback ---------- */
 
 let audioCtx;
 const player = new Audio();
@@ -331,7 +276,7 @@ function haltPlayback() {
     }
     playSentBtn.removeAttribute("aria-busy");
     for (const btn of document.querySelectorAll("[data-playing='true']")) btn.dataset.playing = "false";
-    for (const btn of document.querySelectorAll(".pop-play[aria-busy='true']")) btn.removeAttribute("aria-busy");
+    for (const btn of document.querySelectorAll(".pop-play[aria-busy='true'], .flag-btn[aria-busy='true']")) btn.removeAttribute("aria-busy");
 }
 
 function updateReadAllBtn() {
@@ -655,6 +600,7 @@ function setMode(mode) {
     currentMode = mode === "reading" ? "reading" : "dictation";
     try { localStorage.setItem(MODE_KEY, currentMode); } catch {}
     for (const tab of studyTabs) {
+        tab.tabIndex = tab.dataset.mode === currentMode ? 0 : -1;
         tab.setAttribute("aria-selected", String(tab.dataset.mode === currentMode));
     }
     dictationPane.hidden = currentMode !== "dictation";
@@ -850,33 +796,33 @@ function renderPopup(word, entry, sentIdx) {
 
 function renderVoiceBlocks() {
     aiVoiceBlocks.replaceChildren();
-    if (!neuralTtsReady) {
-        aiVoiceBlocks.hidden = true;
-        return;
+    const options = aiVoiceBlocks.closest("details");
+    options.hidden = !neuralTtsReady;
+    options.open = false;
+    function describe() {
+        const region = ACCENTS.find(a => a.code === voicePref.accent).name;
+        $("#voice-description").textContent = "Giọng tổng hợp · " + (voicePref.gender === "m" ? "Nam" : "Nữ") + " · " + region;
     }
-    aiVoiceBlocks.hidden = false;
-    for (const [gender, cls, title] of [["m", "male", "♂ Nam"], ["f", "female", "♀ Nữ"]]) {
-        const block = add(aiVoiceBlocks, "div", "", "voice-block " + cls);
-        add(block, "span", title, "voice-block-title");
-        const row = add(block, "div", "", "flag-row");
-        for (const acc of ACCENTS) {
-            const btn = add(row, "button", "", "flag-btn icon-only");
-            btn.type = "button";
-            btn.title = `Giọng ${gender === "m" ? "Nam" : "Nữ"} · ${acc.name}`;
-            btn.setAttribute("aria-label", btn.title);
-            btn.setAttribute("aria-pressed", String(voicePref.accent === acc.code && voicePref.gender === gender));
-            btn.dataset.accent = acc.code;
-            btn.dataset.gender = gender;
-            btn.append(makeFlagSvg(acc.code));
-            add(btn, "span", acc.code.toUpperCase());
-            btn.onclick = () => {
-                voicePref = { accent: acc.code, gender };
-                saveVoice();
-                renderVoiceBlocks();
-                playCurrentSentence();
-            };
+    describe();
+    if (!neuralTtsReady) return;
+    const description = unitHasCues() ? "Nghe thử câu này · Bài tập dùng bản thu gốc" : "Nghe câu đang chọn";
+    const setStatus = mountVoices(aiVoiceBlocks, voicePref, (pref, button) => {
+        stopAudio();
+        setStatus(new Map(), description);
+        voicePref = pref;
+        describe();
+        saveVoice();
+        // Preview the selected voice even in lessons with timed original audio.
+        const sentence = sentences[activeSentIdx];
+        if (button && sentence) {
+            const playing = playUrl(ttsUrlFor(sentence.text), currentRate(), button);
+            const id = playToken;
+            playing.then(ok => {
+                if (!ok && playToken === id) setStatus(new Map(), "Không phát được. Hãy thử lại.");
+            });
         }
-    }
+    });
+    setStatus(new Map(), description);
 }
 
 function showCheckResult(revealOnly = false) {
@@ -947,8 +893,14 @@ function renderSentenceDots() {
         if (idx === activeSentIdx) dot.setAttribute("aria-current", "true");
         if ((unitScores[idx] || 0) >= 85) dot.classList.add("done");
         dot.title = `Câu ${idx + 1}` + (unitScores[idx] ? ` (${unitScores[idx]}%)` : "");
+        dot.setAttribute("aria-label", dot.title);
         dot.onclick = () => selectSentence(idx);
     });
+    const current = sentDots.children[activeSentIdx];
+    if (current && !dictationPane.hidden) {
+        sentDots.scrollLeft = current.offsetLeft - sentDots.offsetLeft - (sentDots.clientWidth - current.offsetWidth) / 2;
+        sentDots.scrollTop = current.offsetTop - sentDots.offsetTop - (sentDots.clientHeight - current.offsetHeight) / 2;
+    }
 }
 
 function setCurrentSentence(idx, resetInput) {
@@ -1006,7 +958,8 @@ async function openUnit(id) {
         lptdStatus.textContent = "";
         studio.hidden = false;
         unitBadge.textContent = `Book ${activeUnit.book} · Unit ${String(activeUnit.unit_no).padStart(2, "0")}`;
-        unitTitleEl.textContent = activeUnit.title + (activeUnit.topic ? ` (${activeUnit.topic})` : "");
+        if (activeUnit.topic) unitBadge.textContent += " · " + activeUnit.topic;
+        unitTitleEl.textContent = activeUnit.title;
 
         if (activeUnit.audio_path) {
             mp3Bar.hidden = false;
@@ -1033,7 +986,7 @@ async function openUnit(id) {
 
 function renderBookUnits() {
     for (const tab of bookTabs) {
-        tab.setAttribute("aria-selected", String(Number(tab.dataset.book) === activeBook));
+        tab.setAttribute("aria-pressed", String(Number(tab.dataset.book) === activeBook));
     }
     const units = allUnits.filter(u => u.book === activeBook);
     unitListTitle.textContent = `Book ${activeBook} (${units.length} bài)`;
@@ -1054,7 +1007,10 @@ function renderBookUnits() {
         add(btn, "span", u.audio_path ? "MP3" : "AI", u.audio_path ? "unit-tag mp3" : "unit-tag");
         btn.onclick = () => openUnit(u.id);
     }
-    unitListEl.querySelector("[aria-current='true']")?.scrollIntoView({ block: "nearest" });
+    const selected = unitListEl.querySelector("[aria-current='true']");
+    if (selected && unitPicker.open) {
+        unitListEl.scrollTop = selected.offsetTop - unitListEl.offsetTop - unitListEl.clientHeight / 3;
+    }
 
     if (!units.length) {
         add(unitListEl, "li", "Chưa có bài học nào trong quyển này.", "muted-note");
@@ -1105,6 +1061,13 @@ for (const tab of bookTabs) {
 }
 
 for (const tab of studyTabs) {
+    tab.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? studyTabs[0] : event.key === "End" ? studyTabs.at(-1) : studyTabs.find(t => t !== tab);
+        next.click();
+        next.focus();
+    });
     tab.addEventListener("click", () => {
         stopAudio();
         closePopup();
@@ -1259,6 +1222,7 @@ function renderWorksheet() {
 function toggleMaterials(forceOpen = null) {
     const open = forceOpen !== null ? forceOpen : materialsPanel.hidden;
     materialsPanel.hidden = !open;
+    $("#toggle-materials-btn").setAttribute("aria-expanded", String(open));
     if (open) {
         syncMaterialDownloads();
         renderWorksheet();
@@ -1267,7 +1231,6 @@ function toggleMaterials(forceOpen = null) {
 }
 
 $("#toggle-materials-btn").onclick = () => toggleMaterials();
-$("#open-print-inline").onclick = () => toggleMaterials(true);
 $("#close-materials-btn").onclick = () => toggleMaterials(false);
 
 for (const btn of wsTypeBtns) {

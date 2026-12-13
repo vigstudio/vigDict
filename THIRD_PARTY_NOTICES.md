@@ -10,8 +10,8 @@ Mã nguồn, giao diện và nội dung ngữ pháp do dự án soạn được 
 | Mẫu ảnh OG trang chủ | `public/og/home-preview-v3.png`, dựng từ ảnh nền và bộ chữ của dự án. | MIT. |
 | Mẫu ảnh OG mục từ | `public/og/word-preview-v3.png`, dựng từ mục [learn trên Wiktionary](https://en.wiktionary.org/wiki/learn#English). | Nội dung mục từ theo CC BY-SA 4.0. Bản mẫu có ghi nguồn ngay trong ảnh. |
 | Noto Sans Regular và Bold | [Noto Fonts](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSans). Bản WOFF2 chuyển định dạng từ TTF bằng FontTools/Brotli. | SIL Open Font License 1.1, lưu tại [public/fonts/OFL.txt](public/fonts/OFL.txt). Thông tin bản quyền gốc được giữ trong các tệp font. |
-| Noto Serif Regular | [Noto Fonts](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSerif). Dùng để dựng chữ lớn trong thẻ từ. | SIL Open Font License 1.1, lưu tại [public/fonts/NotoSerif-OFL.txt](public/fonts/NotoSerif-OFL.txt). |
-| Logo chữ, favicon và biểu tượng cờ | Dựng bằng chữ và hình học trong mã nguồn vigDict. | MIT. |
+| Noto Serif Regular | [Noto Fonts](https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSerif). Dùng để dựng chữ lớn trong thẻ từ. Bản [NotoSerif-VI.woff2](public/fonts/NotoSerif-VI.woff2) cho tiêu đề giao diện được rút gọn từ tệp TTF của dự án bằng FontTools/Brotli, gồm chữ Latin và dấu tiếng Việt. | SIL Open Font License 1.1, lưu tại [public/fonts/NotoSerif-OFL.txt](public/fonts/NotoSerif-OFL.txt). |
+| Logo chữ, favicon, biểu tượng điều hướng và cờ | Dựng bằng chữ và hình học trong mã nguồn vigDict. | MIT. |
 | Ví dụ, giải thích và câu hỏi ngữ pháp | Soạn riêng trong `public/grammar-lessons.json`. Từng bài có đường dẫn đọc thêm đến British Council. | MIT cho nội dung do dự án soạn. Các trang tham khảo sử dụng điều khoản của nhà xuất bản. |
 
 ## Dữ liệu học và audio nhập thêm

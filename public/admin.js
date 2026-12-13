@@ -43,7 +43,7 @@ function showLogin() {
     loginCard.hidden = false;
     adminApp.hidden = true;
     logoutBtn.hidden = true;
-    passwordInput.focus();
+    if (matchMedia("(pointer: fine)").matches) passwordInput.focus();
 }
 
 async function showDashboard() {
@@ -61,7 +61,7 @@ async function reloadUnits() {
 
 function renderTable() {
     for (const t of bookTabs) {
-        t.setAttribute("aria-selected", String(Number(t.dataset.book) === activeBook));
+        t.setAttribute("aria-pressed", String(Number(t.dataset.book) === activeBook));
     }
     const q = filterInput.value.trim().toLowerCase();
     const list = units.filter(
@@ -71,6 +71,10 @@ function renderTable() {
     tableCount.textContent = `${list.length} bài`;
     tbody.replaceChildren();
 
+    if (!list.length) {
+        const empty = add(add(tbody, "tr"), "td", q ? "Không tìm thấy bài phù hợp." : "Chưa có bài trong quyển này.");
+        empty.colSpan = 5;
+    }
     for (const u of list) {
         const tr = add(tbody, "tr");
         add(tr, "td", `Unit ${String(u.unit_no).padStart(2, "0")}`);

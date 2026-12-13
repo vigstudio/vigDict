@@ -3,19 +3,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f5f7f6">
+    <link rel="preload" href="/fonts/NotoSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <title>Quản trị LPTD · vigDict</title>
-    <link rel="stylesheet" href="/dictionary.css?v=20261210g1">
-    <link rel="stylesheet" href="/lptd.css?v=20261210a">
-    <link rel="stylesheet" href="/admin.css?v=20261210a">
-    <script defer src="/admin.js?v=20261210a"></script>
-    <link rel="stylesheet" href="/ui.css?v=20261210s1">
+    <link rel="stylesheet" href="/dictionary.css?v=20261213r1">
+    <link rel="stylesheet" href="/lptd.css?v=20261213r1">
+    <link rel="stylesheet" href="/admin.css?v=20261213r1">
+    <script defer src="/admin.js?v=20261213r1"></script>
+    <link rel="stylesheet" href="/ui.css?v=20261213r1">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 </head>
 <body data-page="admin">
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
     <header class="topbar">
         <div class="topbar-inner">
-            <a href="/" class="brand" aria-label="vigDict, trang chủ"><i>v</i>igDict</a>
-            <span class="admin-pill">Quản trị hệ thống</span>
+            <a href="/" class="brand" translate="no" aria-label="vigDict, trang chủ"><i>v</i>igDict</a>
+            <span class="admin-pill">Quản trị</span>
             <nav class="mode-nav" aria-label="Điều hướng">
                 <a href="/" class="mode-link">Từ điển</a>
                 <a href="/lptd" class="mode-link">Luyện nghe</a>
@@ -27,15 +30,14 @@
         </div>
     </header>
 
-    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
     <main id="main-content" tabindex="-1" class="admin-shell">
         <section id="login-card" class="entry-card login-card" hidden>
-            <h1>Đăng nhập Quản trị LPTD</h1>
-            <p class="muted-note">Khu vực dành riêng cho quản trị viên để thêm, sửa hoặc xóa bài học LPTD.</p>
+            <h1>Quản lý bài nghe</h1>
+            <p class="muted-note">Đăng nhập để quản lý nội dung và bản thu LPTD.</p>
             <form id="login-form" class="login-form">
                 <label>
-                    Mật khẩu quản trị (<code>ADMIN_PASSWORD</code>)
-                    <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Nhập mật khẩu quản trị…">
+                    Mật khẩu quản trị
+                    <input type="password" id="admin-password" name="password" required autocomplete="current-password" placeholder="Nhập mật khẩu quản trị…">
                 </label>
                 <button type="submit" class="primary-btn">Đăng nhập</button>
                 <p id="login-error" class="err-msg" role="alert"></p>
@@ -43,15 +45,16 @@
         </section>
 
         <section id="admin-app" hidden>
+            <h1>Quản lý bài nghe</h1>
             <div class="admin-toolbar entry-card">
                 <div class="book-bar">
-                    <button type="button" class="book-tab" data-book="1" aria-selected="true">Book 1</button>
-                    <button type="button" class="book-tab" data-book="2" aria-selected="false">Book 2</button>
-                    <button type="button" class="book-tab" data-book="3" aria-selected="false">Book 3</button>
-                    <button type="button" class="book-tab" data-book="4" aria-selected="false">Book 4</button>
+                    <button type="button" class="book-tab" data-book="1" aria-pressed="true">Book 1</button>
+                    <button type="button" class="book-tab" data-book="2" aria-pressed="false">Book 2</button>
+                    <button type="button" class="book-tab" data-book="3" aria-pressed="false">Book 3</button>
+                    <button type="button" class="book-tab" data-book="4" aria-pressed="false">Book 4</button>
                 </div>
                 <div class="admin-right-tools">
-                    <input type="search" id="filter-units" class="sense-filter" placeholder="Tìm bài theo tên…">
+                    <input type="search" id="filter-units" aria-label="Tìm bài theo tên" name="filter" autocomplete="off" class="sense-filter" placeholder="Tìm bài theo tên…">
                     <button type="button" id="new-unit-btn" class="primary-btn">+ Thêm bài mới</button>
                 </div>
             </div>

@@ -49,8 +49,11 @@ function readScores() {
 
 function updateProgress() {
     const completed = lessons.filter(lesson => scores[lesson.id] === lesson.questions.length).length;
+    const meter = document.querySelector("#course-progress");
+    meter.max = lessons.length;
+    meter.value = completed;
     progressLine.textContent = completed + "/" + lessons.length + " bài hoàn thành · " +
-        (storageAvailable ? "Tiến độ lưu trên trình duyệt này." : "Trình duyệt đang chặn lưu tiến độ.");
+        (storageAvailable ? "Đã lưu trên máy" : "Chưa thể lưu tiến độ");
 }
 
 function normalise(text) {
@@ -155,6 +158,7 @@ function showLesson(focus = false) {
     selected = lessons.find(lesson => lesson.id === id) || lessons[0];
     if (id !== selected.id) history.replaceState(null, "", "#" + selected.id);
     lessonPane.replaceChildren();
+    add(lessonPane, "div", "Bài " + (lessons.indexOf(selected) + 1) + " / " + lessons.length, "lesson-number");
     const heading = add(lessonPane, "h2", selected.title);
     heading.tabIndex = -1;
     add(lessonPane, "p", selected.summary, "lesson-summary");

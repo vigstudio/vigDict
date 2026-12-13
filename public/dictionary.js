@@ -17,7 +17,7 @@ const POS_VI = {
 const TAG_VI = {
     transitive: "ngoại động từ", intransitive: "nội động từ",
     informal: "thân mật", colloquial: "khẩu ngữ", formal: "trang trọng",
-    slang: "tiếng lóng", vulgar: "thô tục", offensive: "xúc phạm", taboo: "cấm kỵ",
+    nonstandard: "không chuẩn", slang: "tiếng lóng", vulgar: "thô tục", offensive: "xúc phạm", taboo: "cấm kỵ",
     derogatory: "miệt thị", humorous: "hài hước", figurative: "nghĩa bóng", figuratively: "nghĩa bóng",
     idiomatic: "thành ngữ", countable: "đếm được", uncountable: "không đếm được",
     archaic: "cổ", obsolete: "lỗi thời", dated: "cũ", historical: "lịch sử",
@@ -29,12 +29,6 @@ const WARN_TAGS = new Set(["vulgar", "offensive", "taboo", "derogatory"]);
 const ARCHAIC_TAGS = new Set(["obsolete", "archaic", "dated", "historical", "rare"]);
 const HIDDEN_TAGS = new Set(["form-of", "alt-of", "non-gloss", "error-unknown-tag", "lowercase", "uppercase", "broadly", "strictly", "usually", "often", "chiefly", "especially", "also", "by-ellipsis", "not-comparable", "comparable"]);
 
-const ACCENTS = [
-    { code: "us", name: "Mỹ" },
-    { code: "uk", name: "Anh" },
-    { code: "in", name: "Ấn Độ" },
-    { code: "au", name: "Úc" },
-];
 const UK_TAGS = new Set(["UK", "Received-Pronunciation", "England", "British"]);
 const US_TAGS = new Set(["US", "General-American", "California", "American"]);
 const AU_TAGS = new Set(["Australia", "AU"]);
@@ -58,64 +52,13 @@ let audioCtx;
 let activeSource = null;
 let activeAudioEl = null;
 let activeButton = null;
+let playbackId = 0;
 const bufferCache = new Map();
 
 const ttsStatusReady = fetch("/api/tts/status")
     .then(r => (r.ok ? r.json() : { available: false }))
     .then(data => { neuralTtsReady = Boolean(data.available); })
     .catch(() => { neuralTtsReady = false; });
-
-function makeFlagSvg(code) {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 16");
-    svg.setAttribute("class", "flag-svg");
-    svg.setAttribute("aria-hidden", "true");
-    const el = (tag, attrs) => {
-        const node = document.createElementNS(ns, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        svg.append(node);
-    };
-    if (code === "us") {
-        el("rect", { width: "24", height: "16", fill: "#fff" });
-        for (let y = 0; y < 16; y += 2.46) el("rect", { y: String(y), width: "24", height: "1.23", fill: "#b22234" });
-        el("rect", { width: "10.5", height: "8.6", fill: "#3c3b6e" });
-        for (let r = 0; r < 3; r++) {
-            for (let c = 0; c < 4; c++) {
-                el("circle", { cx: String(1.6 + c * 2.4), cy: String(1.8 + r * 2.5), r: "0.55", fill: "#fff" });
-            }
-        }
-    } else if (code === "uk") {
-        el("rect", { width: "24", height: "16", fill: "#012169" });
-        el("path", { d: "M0,0 L24,16 M24,0 L0,16", stroke: "#fff", "stroke-width": "3.2" });
-        el("path", { d: "M0,0 L24,16 M24,0 L0,16", stroke: "#c8102e", "stroke-width": "1.6" });
-        el("path", { d: "M12,0 V16 M0,8 H24", stroke: "#fff", "stroke-width": "4.6" });
-        el("path", { d: "M12,0 V16 M0,8 H24", stroke: "#c8102e", "stroke-width": "2.6" });
-    } else if (code === "in") {
-        el("rect", { width: "24", height: "5.33", fill: "#ff9933" });
-        el("rect", { y: "5.33", width: "24", height: "5.34", fill: "#fff" });
-        el("rect", { y: "10.67", width: "24", height: "5.33", fill: "#138808" });
-        el("circle", { cx: "12", cy: "8", r: "2", fill: "none", stroke: "#000080", "stroke-width": "0.8" });
-        el("circle", { cx: "12", cy: "8", r: "0.5", fill: "#000080" });
-    } else if (code === "au") {
-        el("rect", { width: "24", height: "16", fill: "#00008b" });
-        el("path", { d: "M0,0 L12,8 M12,0 L0,8", stroke: "#fff", "stroke-width": "1.4" });
-        el("path", { d: "M6,0 V8 M0,4 H12", stroke: "#fff", "stroke-width": "2.2" });
-        el("path", { d: "M6,0 V8 M0,4 H12", stroke: "#c8102e", "stroke-width": "1.2" });
-        for (const [cx, cy, r] of [[6, 12, 1.3], [18, 4.5, 0.9], [20.5, 7.5, 0.9], [17.5, 11.5, 1.0], [15, 7.5, 0.8]]) {
-            el("circle", { cx: String(cx), cy: String(cy), r: String(r), fill: "#fff" });
-        }
-    } else if (code === "ca") {
-        el("rect", { width: "24", height: "16", fill: "#fff" });
-        el("rect", { width: "6", height: "16", fill: "#d80621" });
-        el("rect", { x: "18", width: "6", height: "16", fill: "#d80621" });
-        el("path", { d: "M12,3.2 L13.4,6.4 L16,5.8 L14.6,8.8 L16.2,9.8 L12.6,10.2 L12.5,12.8 L11.5,12.8 L11.4,10.2 L7.8,9.8 L9.4,8.8 L8,5.8 L10.6,6.4 Z", fill: "#d80621" });
-    } else {
-        el("rect", { width: "24", height: "16", fill: "#dfe7f2" });
-        el("circle", { cx: "12", cy: "8", r: "4.5", fill: "none", stroke: "#3b5978", "stroke-width": "1.4" });
-    }
-    return svg;
-}
 
 function readList(key) {
     try {
@@ -157,6 +100,7 @@ function add(parent, tag, text, style) {
 }
 
 function stopPlayback() {
+    playbackId++;
     if (activeSource) {
         try { activeSource.onended = null; activeSource.stop(); } catch {}
         activeSource = null;
@@ -225,6 +169,10 @@ async function playUrl(url, button) {
         return;
     }
     stopPlayback();
+    const id = playbackId;
+    const panel = button.closest(".webtop");
+    const error = panel?.querySelector(".audio-error") || statusLine;
+    error.textContent = "";
     activeButton = button;
     button.setAttribute("aria-busy", "true");
     try {
@@ -236,6 +184,7 @@ async function playUrl(url, button) {
             button.removeAttribute("aria-busy");
             button.dataset.playing = "true";
             await audio.play();
+            if (id === playbackId) button.dispatchEvent(new Event("audioready"));
             return;
         }
         if (!audioCtx) audioCtx = new Ctx();
@@ -244,7 +193,6 @@ async function playUrl(url, button) {
         if (!entry) {
             const response = await fetch(url);
             if (!response.ok) throw new Error("audio fetch failed");
-            if (button.dataset.accent) refreshVoiceStatus(button.closest(".webtop"), input.value.trim());
             const raw = await response.arrayBuffer();
             const buffer = await audioCtx.decodeAudioData(raw);
             const gain = normalizeBufferInPlace(buffer);
@@ -254,7 +202,7 @@ async function playUrl(url, button) {
             entry = { buffer, gain };
             bufferCache.set(url, entry);
         }
-        if (activeButton !== button) return;
+        if (id !== playbackId) return;
         window.__lastPlayback = { url, duration: entry.buffer.duration, gain: entry.gain };
         const source = audioCtx.createBufferSource();
         source.buffer = entry.buffer;
@@ -266,10 +214,11 @@ async function playUrl(url, button) {
             if (activeSource === source) stopPlayback();
         };
         source.start();
+        button.dispatchEvent(new Event("audioready"));
     } catch {
-        if (activeButton === button) {
+        if (id === playbackId) {
             stopPlayback();
-            statusLine.textContent = "Không phát được âm thanh. Bản thu chưa tải và giọng Úc/Ấn Độ chưa lưu cần kết nối mạng.";
+            error.textContent = "Không phát được âm thanh. Kiểm tra kết nối hoặc thử giọng khác.";
         }
     }
 }
@@ -316,6 +265,7 @@ function renderShelf() {
         const clear = add(head, "button", "Xóa", "link-btn");
         clear.type = "button";
         clear.onclick = () => {
+            if (!confirm("Xóa lịch sử tra từ trên trình duyệt này?")) return;
             writeList(RECENT_KEY, []);
             renderShelf();
         };
@@ -339,128 +289,105 @@ function flagCodeForSound(sound) {
     return "other";
 }
 
-function makeFlagButton(parent, flagCode, shortLabel, url, ariaLabel) {
-    const btn = add(parent, "button", "", "flag-btn");
-    btn.type = "button";
-    btn.title = ariaLabel;
-    btn.setAttribute("aria-label", ariaLabel);
-    btn.append(makeFlagSvg(flagCode));
-    if (shortLabel) add(btn, "span", shortLabel);
-    btn.onclick = () => playUrl(url, btn);
-    return btn;
-}
-
-async function refreshVoiceStatus(root, word) {
-    try {
-        const response = await fetch("/api/tts/status?" + new URLSearchParams({ q: word }), { cache: "no-store" });
-        if (!response.ok) return;
-        const data = await response.json();
-        if (!root.isConnected) return;
-        for (const voice of data.voices || []) {
-            const button = root.querySelector(`[data-accent="${voice.accent}"][data-gender="${voice.gender}"]`);
-            if (!button) continue;
-            const label = button.parentElement.querySelector("small");
-            const engine = voice.source?.engine === "kokoro-82m" ? "Kokoro" : voice.source?.engine === "edge-tts" ? "Microsoft Neural" : "Tổng hợp";
-            const state = voice.cached ? "Đã tải · " + engine : voice.offline_fallback ? "Có thể tạo offline" : "Cần mạng";
-            label.textContent = state;
-            button.title = button.getAttribute("aria-label") + " · " + state;
+function renderSyntheticVoice(webtop, word) {
+    const key = "vigdict:dictionary-voice";
+    let initial;
+    try { initial = JSON.parse(localStorage.getItem(key)); } catch {}
+    const picker = add(webtop, "div");
+    const setStatus = mountVoices(picker, initial, ({ accent, gender }, button) => {
+        try { localStorage.setItem(key, JSON.stringify({ accent, gender })); } catch {}
+        if (!button) {
+            if (picker.contains(activeButton)) stopPlayback();
+            return;
         }
-    } catch {}
+        playUrl("/api/tts?" + new URLSearchParams({ v: "4", q: word, accent, gender }), button);
+    });
+    let requestId = 0;
+    async function refresh() {
+        const id = ++requestId;
+        try {
+            const response = await fetch("/api/tts/status?" + new URLSearchParams({ q: word }), { cache: "no-store" });
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            if (!picker.isConnected || id !== requestId) return;
+            const states = new Map();
+            for (const v of data.voices || []) {
+                const engine = { "kokoro-82m": "Kokoro", "edge-tts": "Microsoft Neural" }[v.source?.engine];
+                const cached = engine ? "Đã tải · " + engine : "Đã tải";
+                states.set(v.accent + v.gender, v.cached ? cached : v.offline_fallback ? "Có thể tạo ngoại tuyến" : "Cần mạng để tạo");
+            }
+            setStatus(states, "Chưa rõ trạng thái");
+        } catch {
+            if (id === requestId) setStatus(new Map(), "Chưa rõ trạng thái");
+        }
+    }
+    picker.addEventListener("audioready", refresh, true);
+    refresh();
 }
 
 function renderPhonetics(webtop, entry) {
     const sounds = entry.sounds || [];
-    const ukIpa = sounds.find(s => s.ipa && hasAnyTag(s, UK_TAGS))?.ipa;
-    const usIpa = sounds.find(s => s.ipa && hasAnyTag(s, US_TAGS))?.ipa;
-    const fallbackIpa = !ukIpa && !usIpa ? sounds.find(s => s.ipa)?.ipa : null;
+    const clips = [...new Map(sounds.filter(s => s.local || s.fetch_local)
+        .map(s => [s.local || s.fetch_local, s])).values()];
+    const ipa = new Map();
+    for (const sound of sounds) {
+        const region = flagCodeForSound(sound);
+        if (sound.ipa && region !== "other" && !ipa.has(region)) ipa.set(region, sound.ipa);
+    }
+    if (!ipa.size && sounds.some(s => s.ipa)) ipa.set("other", sounds.find(s => s.ipa).ipa);
 
-    if (ukIpa || usIpa || fallbackIpa) {
-        const ipaLine = add(webtop, "div", "", "ipa-line");
-        if (ukIpa) {
-            const chip = add(ipaLine, "span", "", "ipa-chip");
-            add(chip, "span", "Anh", "ipa-tag bre");
-            add(chip, "span", ukIpa);
-        }
-        if (usIpa) {
-            const chip = add(ipaLine, "span", "", "ipa-chip");
-            add(chip, "span", "Mỹ", "ipa-tag name");
-            add(chip, "span", usIpa);
-        }
-        if (fallbackIpa) {
-            add(ipaLine, "span", fallbackIpa);
+    const line = add(webtop, "div", "", "pronunciations");
+    line.setAttribute("role", "group");
+    line.setAttribute("aria-label", "Phiên âm và bản thu người thật");
+    const extra = add(webtop, "details", "", "more-ipa");
+    add(extra, "summary", "Phiên âm và nguồn phát âm");
+    const labels = { uk: "Anh", us: "Mỹ", ca: "Canada", au: "Úc", other: "IPA" };
+    function renderClip(parent, sound, region) {
+        const tag = (sound.tags || []).join(", ") || sound.note || "Wikimedia";
+        const name = region === "other" ? sound.tags?.[0] || sound.note || "Gốc" : labels[region];
+        const button = add(parent, "button", name, "human-btn");
+        button.type = "button";
+        const url = sound.local ? "/media/" + sound.local
+            : "/api/wikimedia?" + new URLSearchParams({ word: entry.word, local: sound.fetch_local });
+        const state = sound.local ? "Đã tải" : "Cần mạng để tải";
+        button.title = "Nghe bản thu người thật · " + tag + " · " + state;
+        button.setAttribute("aria-label", button.title);
+        button.onclick = () => playUrl(url, button);
+        const credit = add(extra, "div", "", "recording-credit");
+        const caption = add(credit, "span", tag + " · " + state);
+        if (!sound.local) button.addEventListener("audioready", () => {
+            caption.textContent = tag + " · Đã tải";
+            button.title = "Nghe bản thu người thật · " + tag + " · Đã tải";
+            button.setAttribute("aria-label", button.title);
+        }, { once: true });
+        if (sound.audio) {
+            const link = add(credit, "a", "Wikimedia Commons ↗");
+            link.href = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(sound.audio);
+            link.target = "_blank";
+            link.rel = "noopener";
         }
     }
-
-    // Synthetic voices are explicitly separate from source recordings.
+    const regions = new Set([...ipa.keys(), ...clips.map(flagCodeForSound)]);
+    for (const region of regions) {
+        const group = add(line, "div", "", "pronunciation");
+        const regional = clips.filter(s => flagCodeForSound(s) === region);
+        if (regional.length) renderClip(group, regional[0], region);
+        else add(group, "strong", labels[region]);
+        if (ipa.has(region)) add(group, "span", ipa.get(region));
+        for (const sound of regional.slice(1)) renderClip(extra, sound, region);
+    }
+    if (!regions.size) line.remove();
+    const used = new Set(ipa.values());
+    const variants = new Set(sounds.filter(s => s.ipa && !used.has(s.ipa))
+        .map(s => [s.ipa, (s.tags || []).slice(0, 2).join(", ")].filter(Boolean).join(" · ")));
+    for (const text of variants) add(extra, "p", text);
     if (neuralTtsReady) {
-        add(webtop, "p", "Giọng tổng hợp · Từ có nhiều cách đọc nên đối chiếu bản thu người thật và từ loại.", "voice-note");
-        const blocks = add(webtop, "div", "", "voice-blocks");
-        for (const [gender, cls, title] of [
-            ["m", "male", "♂ Nam"],
-            ["f", "female", "♀ Nữ"],
-        ]) {
-            const block = add(blocks, "div", "", "voice-block " + cls);
-            block.dataset.gender = gender;
-            add(block, "span", title, "voice-block-title");
-            const row = add(block, "div", "", "flag-row");
-            for (const acc of ACCENTS) {
-                const url = "/api/tts?" + new URLSearchParams({ v: "4", q: entry.word, accent: acc.code, gender });
-                const option = add(row, "div", "", "voice-option");
-                const btn = makeFlagButton(option, acc.code, acc.name, url, `Giọng ${gender === "m" ? "Nam" : "Nữ"} · ${acc.name}`);
-                add(option, "small", "Đang kiểm tra…");
-                btn.dataset.accent = acc.code;
-                btn.dataset.gender = gender;
-            }
-        }
+        renderSyntheticVoice(webtop, entry.word);
+        add(extra, "p", "Giọng tổng hợp có thể đọc sai từ đồng hình. Hãy đối chiếu từ loại, phiên âm và bản thu người thật khi có.");
     }
-
-    refreshVoiceStatus(webtop, entry.word);
-
-    // Compact row for real human Wikimedia recordings (local or on-demand cached from Wikimedia Commons)
-    const locals = [...new Map(
-        sounds
-            .filter(s => s.local || s.fetch_local)
-            .map(s => [s.local || s.fetch_local, s])
-    ).values()];
-    if (locals.length) {
-        const humanRow = add(webtop, "div", "", "human-row");
-        add(humanRow, "span", "Người thật · Wikimedia:");
-        webtop.insertBefore(humanRow, webtop.querySelector(".voice-note"));
-        for (const sound of locals) {
-            const wrap = add(humanRow, "span", "", "human-clip");
-            const flagCode = flagCodeForSound(sound);
-            const rawTag = (sound.tags || [])[0] || sound.note || "Gốc";
-            const shortName = { "Received-Pronunciation": "Anh", "UK": "Anh", "General-American": "Mỹ", "US": "Mỹ", "California": "Mỹ", "Australia": "Úc", "Canada": "Canada" }[rawTag] || rawTag;
-            const fullTag = (sound.tags || []).join(", ") || sound.note || "Wikimedia";
-            const playSrc = sound.local
-                ? "/media/" + sound.local
-                : "/api/wikimedia?" + new URLSearchParams({ word: entry.word, local: sound.fetch_local });
-            const btn = makeFlagButton(wrap, flagCode, shortName, playSrc, "Bản thu người thật · " + fullTag);
-            btn.classList.add("human-btn");
-            add(wrap, "small", sound.local ? "Đã tải" : "Cần mạng để tải");
-            if (sound.audio) {
-                const credit = add(wrap, "a", "↗", "credit-link");
-                credit.href = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(sound.audio);
-                credit.title = "Nguồn, tác giả và giấy phép bản thu trên Wikimedia Commons";
-                credit.setAttribute("aria-label", credit.title);
-                credit.target = "_blank";
-                credit.rel = "noopener";
-            }
-        }
-    }
-
-    // Collapse extra IPA variants cleanly
-    const used = new Set([ukIpa, usIpa, fallbackIpa].filter(Boolean));
-    const otherIpas = [...new Set(
-        sounds
-            .filter(s => s.ipa && !used.has(s.ipa))
-            .map(s => [s.ipa, (s.tags || []).slice(0, 2).join(", ")].filter(Boolean).join(" · "))
-    )];
-    if (otherIpas.length) {
-        const details = add(webtop, "details", "", "more-ipa");
-        add(details, "summary", `Biến thể phiên âm khác (${otherIpas.length})`);
-        add(details, "p", otherIpas.join("　"));
-    }
+    if (extra.children.length > 1) webtop.append(extra);
+    else extra.remove();
+    add(webtop, "p", "", "audio-error").setAttribute("role", "alert");
 }
 
 function pickConciseExamples(examples) {
@@ -657,19 +584,19 @@ function renderActiveEntry() {
     const webtop = add(card, "div", "", "webtop");
     const head = add(webtop, "div", "", "word-head");
     const title = add(head, "div", "", "word-title");
-    add(title, "h2", entry.word);
+    add(title, "h1", entry.word).lang = "en";
     if (entry.pos) {
         add(title, "span", POS_VI[entry.pos] || entry.pos, "pos-pill");
     }
 
     const saved = isSaved(entry.word);
     const wordActions = add(head, "div", "", "word-actions");
-    const saveBtn = add(wordActions, "button", saved ? "★ Đã lưu" : "☆ Lưu từ", "save-btn");
+    const saveBtn = add(wordActions, "button", saved ? "Đã lưu" : "Lưu từ", "save-btn");
     saveBtn.type = "button";
     saveBtn.setAttribute("aria-pressed", String(saved));
     saveBtn.onclick = () => {
         const nowSaved = toggleSaved(entry.word);
-        saveBtn.textContent = nowSaved ? "★ Đã lưu" : "☆ Lưu từ";
+        saveBtn.textContent = nowSaved ? "Đã lưu" : "Lưu từ";
         saveBtn.setAttribute("aria-pressed", String(nowSaved));
     };
 
@@ -677,9 +604,12 @@ function renderActiveEntry() {
     shareStatus.setAttribute("role", "status");
     const share = add(wordActions, "button", "Chia sẻ từ", "share-btn");
     share.type = "button";
+    share.title = "Chia sẻ từ";
+    share.setAttribute("aria-label", share.title);
     share.onclick = () => shareWord(entry, shareStatus);
     const preview = add(wordActions, "a", "Xem ảnh", "share-preview");
     preview.href = "/og.png?" + new URLSearchParams({ v: "3", q: entry.word });
+    preview.title = "Xem ảnh chia sẻ";
     preview.target = "_blank";
     preview.rel = "noopener";
     preview.setAttribute("aria-label", "Xem ảnh chia sẻ của từ " + entry.word);
@@ -687,7 +617,7 @@ function renderActiveEntry() {
     renderPhonetics(webtop, entry);
 
     renderTranslationContexts(card, entry);
-    add(card, "p", "Nguồn: Wiktionary · Bản dịch được giữ theo ngữ cảnh trong nguồn.", "source-note");
+    add(card, "h2", "Nghĩa và ví dụ", "senses-heading");
 
     // Separate modern senses vs archaic/obsolete/rare senses so long verbs/adjs stay clean.
     const allSenses = entry.senses || [];
@@ -711,6 +641,8 @@ function renderActiveEntry() {
         add(tools, "span", `Hiển thị ngắn gọn (${primary.length} nghĩa chính)`, "sense-summary");
         const filterInput = add(tools, "input", "", "sense-filter");
         filterInput.type = "search";
+        filterInput.name = "sense";
+        filterInput.autocomplete = "off";
         filterInput.placeholder = "Lọc nhanh nghĩa…";
         filterInput.setAttribute("aria-label", "Lọc nhanh nghĩa trong mục từ này");
         filterInput.addEventListener("input", () => {
@@ -767,6 +699,7 @@ function renderActiveEntry() {
         secondary.forEach((s, i) => renderSenseItem(archList, s, i + 1));
     }
 
+    add(card, "p", "Bản dịch được giữ theo ngữ cảnh trong Wiktionary.", "source-note");
     const foot = add(card, "div", "", "entry-footer");
     add(foot, "span", `${allSenses.length} nghĩa trong Wiktionary`);
     const refs = add(foot, "div", "", "ext-refs");
