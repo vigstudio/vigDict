@@ -264,6 +264,7 @@ function getPlayable(url) {
 }
 
 function haltPlayback() {
+    stopOxford();
     playToken++;
     clearTimeout(segmentStopTimer);
     player.onended = null;
@@ -438,6 +439,7 @@ async function toggleReadAll() {
     updateReadAllBtn();
 }
 
+mp3Player.addEventListener("play", stopOxford);
 mp3Player.addEventListener("timeupdate", () => {
     if (!readingAll || !readAllUsesMp3 || !unitHasCues()) return;
     const t = mp3Player.currentTime;
@@ -613,6 +615,7 @@ function setMode(mode) {
 /* ---------- Word popup ---------- */
 
 function closePopup() {
+    stopOxford();
     popToken++;
     wordPop.hidden = true;
     wordPop.replaceChildren();
@@ -653,6 +656,7 @@ function makePopPlay(parent, flagCode, label, url, title) {
 }
 
 async function openWordPopup(word, anchor, sentIdx) {
+    stopOxford();
     const token = ++popToken;
     popAnchor = anchor;
     wordPop.hidden = false;
@@ -747,6 +751,7 @@ function renderPopup(word, entry, sentIdx) {
         }
     }
 
+    renderOxford(audio, displayWord, stopAudio, () => popRate);
     if (sentIdx !== null && sentIdx !== undefined && sentences[sentIdx]) {
         const sentRow = add(audio, "div", "", "pop-row");
         add(sentRow, "span", "Cả câu", "pop-label");

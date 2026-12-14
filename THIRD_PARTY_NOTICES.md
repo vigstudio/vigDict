@@ -16,6 +16,8 @@ Mã nguồn, giao diện và nội dung ngữ pháp do dự án soạn được 
 
 ## Dữ liệu học và audio nhập thêm
 
+Bản thu Oxford được liên kết trực tiếp theo yêu cầu từ trình duyệt. Các tệp này thuộc nguồn bên ngoài, không được đóng gói trong dự án và không thuộc phạm vi MIT của vigDict. Xem [thông báo pháp lý](https://www.oxfordlearnersdictionaries.com/legal-notice.html) và [điều kiện sử dụng](https://www.oxfordlearnersdictionaries.com/terms-and-conditions) của Oxford University Press khi triển khai.
+
 | Thành phần | Nguồn | Điều kiện sử dụng |
 | --- | --- | --- |
 | Định nghĩa, IPA, ví dụ và bản dịch | [Wiktionary](https://en.wiktionary.org/) thông qua [Kaikki/Wiktextract](https://kaikki.org/dictionary/rawdata.html). Các mục từ giữ liên kết đến trang nguồn. | Văn bản mục từ dùng theo CC BY-SA 4.0, ghi nguồn và giữ điều kiện chia sẻ tương tự khi áp dụng. Xem [Wiktionary Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights). |

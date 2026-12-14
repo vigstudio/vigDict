@@ -70,10 +70,32 @@ def run(browser, base, preview):
     chosen = loc("#suggestions [aria-selected=true]").inner_text()
     page.keyboard.press("Enter")
     expect(loc(".word-title h1")).to_have_text(chosen)
+    # No external audio requests on lookup. A missing third-party track must
+    # leave the dictionary usable without playing a substitute voice.
+    oxford_requests = []
+
+    def missing_recording(route):
+        oxford_requests.append(route.request.url)
+        route.fulfill(status=404, body="")
+
+    page.route("https://www.oxfordlearnersdictionaries.com/**", missing_recording)
     visit("/?q=opportunity", ".voice-regions")
     expect(loc(".human-btn")).to_have_count(2)
     expect(loc(".voice-status")).not_to_contain_text("Đang kiểm tra")
     widths(page, "opportunity")
+    expect(loc(".oxford-play")).to_have_count(2)
+    assert not oxford_requests
+    loc(".oxford-play[data-region=uk]").click()
+    expect(loc(".oxford-feedback")).to_contain_text("Không phát được")
+    assert len(oxford_requests) == 1
+    assert oxford_requests[0].endswith("/uk_pron/o/opp/oppor/opportunity__gb_1.mp3")
+    expect(loc(".oxford-play[aria-busy=true]")).to_have_count(0)
+    expect(loc(".oxford-row a")).to_have_attribute(
+        "href", "https://www.oxfordlearnersdictionaries.com/search/english/?q=opportunity"
+    )
+    # Restore the normal layout for the viewport checks.
+    visit("/?q=opportunity", ".voice-regions")
+    page.evaluate("document.fonts.ready")
     for width in SIZES:
         page.set_viewport_size({"width": width, "height": 844})
         for gender in ("m", "f"):
@@ -121,6 +143,9 @@ def run(browser, base, preview):
     page.unroute(status_path)
     print("Delayed status and gender switch OK", flush=True)
     visit("/?q=run", ".pos-tab")
+    loc(".oxford-play[data-region=us]").click()
+    expect(loc(".oxford-feedback")).to_contain_text("Không phát được")
+    assert oxford_requests[-1].endswith("/us_pron/r/run/run__/run__us_1.mp3")
     loc(".pos-tab").first.focus()
     page.keyboard.press("ArrowRight")
     expect(loc(".pos-tab").nth(1)).to_have_attribute("aria-selected", "true")
@@ -157,6 +182,7 @@ def run(browser, base, preview):
     page.keyboard.press("ArrowRight")
     loc("#reading-body .word-btn").first.click()
     expect(loc("#word-pop")).to_be_visible()
+    expect(loc("#word-pop .oxford-row a")).to_be_visible()
     page.keyboard.press("Escape")
     widths(page, "reading")
     loc("#toggle-materials-btn").click()

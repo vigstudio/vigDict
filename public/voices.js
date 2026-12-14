@@ -5,6 +5,87 @@ const ACCENTS = [
     { code: "au", name: "Úc" },
 ];
 
+// Oxford's media filenames follow a convention, not a guaranteed API.
+// Only try the first recording. Never infer a part of speech from its index.
+function oxfordRecording(word, region) {
+    const slug = word.trim().toLowerCase();
+    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) return null;
+    const prefix = slug.padEnd(5, "_");
+    const directory = [prefix[0], prefix.slice(0, 3), prefix.slice(0, 5)].join("/");
+    const suffix = region === "uk" ? "gb" : "us";
+    return "https://www.oxfordlearnersdictionaries.com/media/english/" +
+        region + "_pron/" + directory + "/" + slug + "__" + suffix + "_1.mp3";
+}
+
+let oxfordPlayback = null;
+
+function stopOxford() {
+    if (!oxfordPlayback) return;
+    const { audio, button, timer } = oxfordPlayback;
+    oxfordPlayback = null;
+    clearTimeout(timer);
+    audio.onplaying = audio.onended = audio.onerror = null;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    button.removeAttribute("aria-busy");
+    button.dataset.playing = "false";
+}
+
+function renderOxford(parent, word, stopOtherAudio, rate = () => 1) {
+    const row = add(parent, "div", "", "oxford-row");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Bản thu trực tuyến từ Oxford");
+    const link = add(row, "a", "Oxford ↗");
+    link.href = "https://www.oxfordlearnersdictionaries.com/search/english/?" + new URLSearchParams({ q: word });
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = "Mở mục từ trên Oxford Learner’s Dictionaries";
+    if (!oxfordRecording(word, "uk")) {
+        link.textContent = "Tra phát âm trên Oxford ↗";
+        return;
+    }
+    const feedback = document.createElement("span");
+    feedback.className = "oxford-feedback";
+    feedback.setAttribute("role", "status");
+    for (const [region, label] of [["uk", "Anh"], ["us", "Mỹ"]]) {
+        const button = add(row, "button", label, "oxford-play");
+        button.type = "button";
+        button.dataset.region = region;
+        button.title = "Nghe “" + word + "” trên Oxford · Giọng " + label + " · Bản đọc đầu tiên";
+        button.setAttribute("aria-label", button.title);
+        button.onclick = () => {
+            if (oxfordPlayback?.button === button) return stopOxford();
+            stopOtherAudio();
+            feedback.textContent = "";
+            // Cross-origin playback only. Do not fetch, decode or cache the MP3 in vigDict.
+            const audio = new Audio();
+            const fail = () => {
+                if (oxfordPlayback?.audio !== audio) return;
+                stopOxford();
+                feedback.textContent = "Không phát được. Mở Oxford ↗ để kiểm tra.";
+            };
+            oxfordPlayback = { audio, button, timer: setTimeout(fail, 15000) };
+            button.setAttribute("aria-busy", "true");
+            audio.onplaying = () => {
+                if (oxfordPlayback?.audio !== audio) return;
+                clearTimeout(oxfordPlayback.timer);
+                button.removeAttribute("aria-busy");
+                button.dataset.playing = "true";
+            };
+            audio.onended = () => {
+                if (oxfordPlayback?.audio === audio) stopOxford();
+            };
+            audio.onerror = fail;
+            audio.src = oxfordRecording(word, region);
+            audio.defaultPlaybackRate = audio.playbackRate = rate();
+            audio.play().catch(fail);
+        };
+    }
+    add(row, "small", "Bản đọc đầu tiên", "oxford-note");
+    row.append(feedback);
+}
+
 function makeFlagSvg(code) {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");

@@ -100,6 +100,7 @@ function add(parent, tag, text, style) {
 }
 
 function stopPlayback() {
+    stopOxford();
     playbackId++;
     if (activeSource) {
         try { activeSource.onended = null; activeSource.stop(); } catch {}
@@ -377,6 +378,7 @@ function renderPhonetics(webtop, entry) {
         for (const sound of regional.slice(1)) renderClip(extra, sound, region);
     }
     if (!regions.size) line.remove();
+    renderOxford(webtop, entry.word, stopPlayback);
     const used = new Set(ipa.values());
     const variants = new Set(sounds.filter(s => s.ipa && !used.has(s.ipa))
         .map(s => [s.ipa, (s.tags || []).slice(0, 2).join(", ")].filter(Boolean).join(" · ")));
@@ -708,10 +710,6 @@ function renderActiveEntry() {
     cambridge.href = "https://dictionary.cambridge.org/dictionary/english/" + slug;
     cambridge.target = "_blank";
     cambridge.rel = "noopener";
-    const oxford = add(refs, "a", "Oxford ↗");
-    oxford.href = "https://www.oxfordlearnersdictionaries.com/definition/english/" + slug;
-    oxford.target = "_blank";
-    oxford.rel = "noopener";
     const source = add(refs, "a", "Wiktionary ↗");
     source.href = "https://en.wiktionary.org/wiki/" + encodeURIComponent(entry.word) + "#English";
     source.target = "_blank";

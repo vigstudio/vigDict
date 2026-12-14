@@ -13,7 +13,7 @@ vigDict kết hợp từ điển Wiktionary, phát âm nhiều vùng, luyện ng
 | Chức năng | Nội dung |
 | --- | --- |
 | Tra từ | Gợi ý tìm kiếm, IPA, từ loại, định nghĩa, ví dụ, bản dịch và liên kết nguồn Wiktionary. |
-| Phát âm | Ưu tiên bản thu có sẵn. Giọng tổng hợp Mỹ, Anh, Ấn Độ và Úc, lựa chọn nam/nữ khi dịch vụ hỗ trợ. |
+| Phát âm | Bản thu Wikimedia, liên kết nghe trực tuyến Oxford Anh–Mỹ và giọng tổng hợp Mỹ, Anh, Ấn Độ, Úc. |
 | Luyện nghe | Nghe, chép chính tả, kiểm tra đáp án và theo dõi tiến độ. Có trình nhập 160 bài LPTD từ Compass Publishing. |
 | Ngữ pháp | 16 chủ điểm, 48 câu hỏi luyện tập và đường dẫn đọc thêm. |
 | Học cá nhân | Lưu từ, lịch sử tra cứu và tiến độ trên trình duyệt đang sử dụng. |
@@ -199,6 +199,12 @@ uv run scripts/enrich_dictionary.py --apply data/quality-enrichment.jsonl.gz
 Trình bổ sung chỉ cập nhật mục từ có từ loại và các định nghĩa khớp snapshot. Bản cũ được lưu trong `storage/backups/` trước khi commit giao dịch; đường dẫn audio hiện có được giữ nguyên. Bộ nhập đầy đủ cũng giữ dạng biến đổi, quan hệ dạng gốc, nguồn ví dụ và bản dịch nằm bên trong từng nghĩa.
 
 Giọng tổng hợp hiển thị trạng thái tải riêng cho từng giọng. Audio mới lưu metadata engine/voice bên cạnh WAV. Fallback Kokoro chỉ áp dụng cho Mỹ/Anh; Úc và Ấn Độ cần mạng để tạo audio chưa lưu.
+
+### Nghe trực tuyến từ Oxford
+
+Trong mục từ hoặc cửa sổ tra nhanh của bài nghe, chọn **Anh** hoặc **Mỹ** ở hàng **Oxford**. Khi bạn bấm, trình duyệt yêu cầu trực tiếp bản thu từ Oxford. Oxford sẽ nhận yêu cầu có chứa từ bạn chọn. vigDict không quét trang, chuyển tiếp MP3 qua máy chủ hay lưu bản thu này vào kho âm thanh. Trình duyệt có thể tự quản lý bộ đệm HTTP.
+
+Đường dẫn được tạo theo quy ước tên tệp của Oxford và có thể thay đổi. Trình phát thử bản đọc đầu tiên, có thể khác cách đọc theo từ loại bạn đang xem. Với cụm từ, cách viết đặc biệt hoặc khi âm thanh không khả dụng, dùng **Oxford ↗** để đối chiếu trên trang gốc. Tính năng này cần mạng. Xem [điều kiện của nguồn](THIRD_PARTY_NOTICES.md).
 
 ## Giấy phép và ghi nguồn
 
